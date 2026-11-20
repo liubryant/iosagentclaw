@@ -19,24 +19,24 @@ final class AvatarSpeechRecognizer {
             case .authorized:
                 AVAudioSession.sharedInstance().requestRecordPermission { granted in
                     DispatchQueue.main.async {
-                        completion(granted, granted ? nil : "麦克风权限已被拒绝，请在系统设置中开启")
+                        completion(granted, granted ? nil : L10n.text("麦克风权限已被拒绝，请在系统设置中开启"))
                     }
                 }
             case .denied:
                 DispatchQueue.main.async {
-                    completion(false, "语音识别权限已被拒绝，请在系统设置中开启")
+                    completion(false, L10n.text("语音识别权限已被拒绝，请在系统设置中开启"))
                 }
             case .restricted:
                 DispatchQueue.main.async {
-                    completion(false, "当前设备不支持语音识别")
+                    completion(false, L10n.text("当前设备不支持语音识别"))
                 }
             case .notDetermined:
                 DispatchQueue.main.async {
-                    completion(false, "语音识别权限尚未授权")
+                    completion(false, L10n.text("语音识别权限尚未授权"))
                 }
             @unknown default:
                 DispatchQueue.main.async {
-                    completion(false, "语音识别授权状态未知")
+                    completion(false, L10n.text("语音识别授权状态未知"))
                 }
             }
         }
@@ -56,7 +56,7 @@ final class AvatarSpeechRecognizer {
             try audioSession.setActive(true, options: .notifyOthersOnDeactivation)
         } catch {
             activeSessionID = nil
-            onError("无法启动麦克风：\(error.localizedDescription)")
+            onError(L10n.text("无法启动麦克风：\(error.localizedDescription)"))
             return
         }
 
@@ -66,7 +66,7 @@ final class AvatarSpeechRecognizer {
 
         guard let recognizer = recognizer, recognizer.isAvailable else {
             activeSessionID = nil
-            onError("语音识别服务当前不可用")
+            onError(L10n.text("语音识别服务当前不可用"))
             return
         }
 
@@ -83,7 +83,7 @@ final class AvatarSpeechRecognizer {
         } catch {
             activeSessionID = nil
             inputNode.removeTap(onBus: 0)
-            onError("麦克风启动失败：\(error.localizedDescription)")
+            onError(L10n.text("麦克风启动失败：\(error.localizedDescription)"))
             return
         }
 

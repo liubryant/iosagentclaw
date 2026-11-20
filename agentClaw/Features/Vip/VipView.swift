@@ -19,7 +19,7 @@ struct VipView: View {
     @State private var showAgreementAlert = false
     @State private var showBenefitsDetail = false
 
-    private let badgeTexts = ["限时特惠", "超值特惠", "80%用户选择"]
+    private let badgeTexts = [L10n.text("限时特惠"), L10n.text("超值特惠"), L10n.text("80%用户选择")]
     private let badgeColors: [(String, String)] = [
         ("#9C27B0", "#6A1B9A"),
         ("#FFB300", "#F57C00"),
@@ -28,9 +28,9 @@ struct VipView: View {
 
     /// 接口返回前的默认占位套餐（只显示名称与介绍，不显示价格）。
     private let placeholderPackages: [(name: String, desc: String)] = [
-        ("Agent周会员", "短期体验 · 灵活续费"),
-        ("月会员", "热门之选 · 畅享全月"),
-        ("年会员", "超值长期 · 尊享一整年")
+        (L10n.text("Agent周会员"), L10n.text("短期体验 · 灵活续费")),
+        (L10n.text("月会员"), L10n.text("热门之选 · 畅享全月")),
+        (L10n.text("年会员"), L10n.text("超值长期 · 尊享一整年"))
     ]
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
@@ -78,7 +78,7 @@ struct VipView: View {
 
             if showAgreement, let url = URL(string: "https://www.cjym123.cn/agreement_agentclaw_vip.html") {
                 InAppLegalWebView(
-                    page: LegalWebPage(title: "会员服务协议", url: url),
+                    page: LegalWebPage(title: L10n.text("会员服务协议"), url: url),
                     onClose: { showAgreement = false }
                 )
                 .transition(.move(edge: .trailing))
@@ -87,7 +87,7 @@ struct VipView: View {
 
             if showAutoRenewAgreement, let url = URL(string: "https://www.cjym123.cn/agreement_agentclaw_autorenew.html") {
                 InAppLegalWebView(
-                    page: LegalWebPage(title: "自动续费服务协议", url: url),
+                    page: LegalWebPage(title: L10n.text("自动续费服务协议"), url: url),
                     onClose: { showAutoRenewAgreement = false }
                 )
                 .transition(.move(edge: .trailing))
@@ -96,7 +96,7 @@ struct VipView: View {
 
             if showPrivacyPolicy, let url = URL(string: "https://www.cjym123.cn/privacy_agentclaw.html") {
                 InAppLegalWebView(
-                    page: LegalWebPage(title: "隐私政策", url: url),
+                    page: LegalWebPage(title: L10n.text("隐私政策"), url: url),
                     onClose: { showPrivacyPolicy = false }
                 )
                 .transition(.move(edge: .trailing))
@@ -105,7 +105,7 @@ struct VipView: View {
 
             if showTermsOfUse, let url = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/") {
                 InAppLegalWebView(
-                    page: LegalWebPage(title: "使用条款（EULA）", url: url),
+                    page: LegalWebPage(title: L10n.text("使用条款（EULA）"), url: url),
                     onClose: { showTermsOfUse = false }
                 )
                 .transition(.move(edge: .trailing))
@@ -142,13 +142,13 @@ struct VipView: View {
         }
         .alert(isPresented: $showAgreementAlert) {
             Alert(
-                title: Text("请同意服务协议"),
-                message: Text("开通会员前，请先阅读并同意《会员服务协议》《自动续费服务协议》《隐私政策》和《使用条款》。"),
-                primaryButton: .default(Text("同意并继续")) {
+                title: Text(L10n.text("请同意服务协议")),
+                message: Text(L10n.text("开通会员前，请先阅读并同意《会员服务协议》《自动续费服务协议》《隐私政策》和《使用条款》。")),
+                primaryButton: .default(Text(L10n.text("同意并继续"))) {
                     vm.isAgreementChecked = true
                     vm.startPayment()
                 },
-                secondaryButton: .default(Text("去查看")) {
+                secondaryButton: .default(Text(L10n.text("去查看"))) {
                     withAnimation { showAgreement = true }
                 }
             )
@@ -182,13 +182,13 @@ struct VipView: View {
     private var navigationBar: some View {
         HStack {
             Button(action: { isPresented = false }) {
-                Image(systemName: "chevron.left")
+                Image(systemName: "chevron.backward")
                     .font(.system(size: fs(18), weight: .medium))
                     .foregroundColor(Color(hex: "#FFEDBD"))
                     .frame(width: 44, height: 44)
             }
             Spacer()
-            Text("VIP 会员")
+            Text(L10n.text("VIP 会员"))
                 .font(.system(size: fs(16), weight: .bold))
                 .foregroundColor(Color(hex: "#FFEDBD"))
             Spacer()
@@ -217,14 +217,14 @@ struct VipView: View {
             .frame(width: 36, height: 36)
 
             VStack(alignment: .leading, spacing: 4) {
-                Text(vm.isLoggedIn ? vm.maskedPhone : "无需登录，直接开通会员")
+                Text(vm.isLoggedIn ? vm.maskedPhone : L10n.text("无需登录，直接开通会员"))
                     .font(.system(size: fs(15), weight: .bold))
                     .foregroundColor(.white)
                 Text(vm.appleActive && vm.appleExpiresAt != nil
-                     ? "有效期至 \(vm.appleExpiresAt!)"
+                     ? L10n.text("有效期至 \(vm.appleExpiresAt!)")
                      : memberActiveForDisplay && vm.vipExpiresAt != nil
-                     ? "有效期至 \(vm.vipExpiresAt!)"
-                     : "开通会员，解锁AI助手全部功能")
+                     ? L10n.text("有效期至 \(vm.vipExpiresAt!)")
+                     : L10n.text("开通会员，解锁AI助手全部功能"))
                     .font(.system(size: fs(13)))
                     .foregroundColor(memberActiveForDisplay ? Color(hex: "#FFEDBD") : Color(hex: "#CDAF7A"))
                     .lineLimit(1)
@@ -235,7 +235,7 @@ struct VipView: View {
 
             if !vm.isLoggedIn {
                 Button(action: { vm.showLogin = true }) {
-                    Text("登录同步权益")
+                    Text(L10n.text("登录同步权益"))
                         .font(.system(size: fs(12), weight: .bold))
                         .foregroundColor(Color(hex: "#864F2D"))
                         .padding(.horizontal, 18)
@@ -312,13 +312,13 @@ struct VipView: View {
         }) {
             VStack(spacing: 16) {
                 HStack {
-                    Text("会员权益")
+                    Text(L10n.text("会员权益"))
                         .font(.system(size: fs(14), weight: .bold))
                         .foregroundColor(Color(hex: "#FFEDBD"))
                     Spacer()
                     HStack(spacing: 3) {
-                        Text("查看套餐详情")
-                        Image(systemName: "chevron.right")
+                        Text(L10n.text("查看套餐详情"))
+                        Image(systemName: "chevron.forward")
                     }
                     .font(.system(size: fs(11), weight: .medium))
                     .foregroundColor(Color(hex: "#CDAF7A"))
@@ -327,9 +327,9 @@ struct VipView: View {
                 .padding(.top, 20)
 
                 HStack(spacing: 0) {
-                    benefitItem(icon: "avatar_agent_tab_icon", title: "智能体无限畅聊", usesAssetImage: true)
-                    benefitItem(icon: "star.fill", title: "专属功能")
-                    benefitItem(icon: "bolt.fill", title: "优先体验")
+                    benefitItem(icon: "avatar_agent_tab_icon", title: L10n.text("智能体无限畅聊"), usesAssetImage: true)
+                    benefitItem(icon: "star.fill", title: L10n.text("专属功能"))
+                    benefitItem(icon: "bolt.fill", title: L10n.text("优先体验"))
                 }
                 .padding(.bottom, 20)
             }
@@ -387,7 +387,7 @@ struct VipView: View {
             Rectangle()
                 .fill(Color(hex: "#DCDCDC"))
                 .frame(width: 20, height: 1)
-            Text("支付方式")
+            Text(L10n.text("支付方式"))
                 .font(.system(size: fs(12)))
                 .foregroundColor(Color(hex: "#999999"))
             Rectangle()
@@ -406,7 +406,7 @@ struct VipView: View {
                 Image(systemName: "applelogo")
                     .font(.system(size: fs(20), weight: .medium))
                     .foregroundColor(Color(hex: "#864F2D"))
-                Text("通过 App Store 支付")
+                Text(L10n.text("通过 App Store 支付"))
                     .font(.system(size: fs(14), weight: .medium))
                     .foregroundColor(Color(hex: "#864F2D"))
                 Spacer()
@@ -421,7 +421,7 @@ struct VipView: View {
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color(hex: "#C87830"), lineWidth: 1))
 
             Button(action: { vm.restorePurchases() }) {
-                Text("恢复购买")
+                Text(L10n.text("恢复购买"))
                     .font(.system(size: fs(13), weight: .medium))
                     .foregroundColor(Color(hex: "#CDAF7A"))
                     .frame(maxWidth: .infinity)
@@ -439,7 +439,7 @@ struct VipView: View {
                 Image(systemName: "info.circle.fill")
                     .font(.system(size: fs(11)))
                     .foregroundColor(Color(hex: "#B0894F"))
-                Text("温馨提示")
+                Text(L10n.text("温馨提示"))
                     .font(.system(size: fs(12), weight: .bold))
                     .foregroundColor(Color(hex: "#B0894F"))
             }
@@ -458,16 +458,16 @@ struct VipView: View {
     }
 
     private var warmTipsContent: String {
-        """
-        1. 本会员为虚拟数字服务，通过苹果 App Store 内购（IAP）完成支付，费用将从您的 Apple ID 账户扣除。
-        2. 会员权益在支付成功、服务端确认订单后立即生效，具体到期时间以页面顶部显示为准。
-        3. 本套餐为自动续订订阅，确认购买后费用将从 Apple ID 账户扣除；除非在当前订阅期结束至少 24 小时前取消，否则将自动续订。您可在 iOS“设置—Apple 账户—订阅”中管理或取消。
-        4. 会员权益（对话、图片及视频生成额度等）按自然日计算，每日 0 点重置，当日未使用不累计至次日。
-        5. 若支付后权益未及时到账，可稍后重新进入本页面，或点击「恢复购买」同步订单状态。
-        6. 由于数字商品的特殊性，会员一经开通、权益开始使用后原则上不支持退款；如遇重复扣费或支付异常，请通过「我的-联系客服」与我们联系核实处理。
-        7. 无需注册或登录即可购买、恢复订阅；登录仅用于在支持的设备间同步账号内容与会员权益。
-        8. 开通即代表您已阅读并同意《会员服务协议》《自动续费服务协议》《隐私政策》和《使用条款（EULA）》。
-        """
+        [
+            L10n.text("1. 本会员为虚拟数字服务，通过苹果 App Store 内购（IAP）完成支付，费用将从您的 Apple ID 账户扣除。"),
+            L10n.text("2. 会员权益在支付成功、服务端确认订单后立即生效，具体到期时间以页面顶部显示为准。"),
+            L10n.text("3. 本套餐为自动续订订阅，确认购买后费用将从 Apple ID 账户扣除；除非在当前订阅期结束至少 24 小时前取消，否则将自动续订。您可在 iOS“设置—Apple 账户—订阅”中管理或取消。"),
+            L10n.text("4. 会员权益（对话、图片及视频生成额度等）按自然日计算，每日 0 点重置，当日未使用不累计至次日。"),
+            L10n.text("5. 若支付后权益未及时到账，可稍后重新进入本页面，或点击「恢复购买」同步订单状态。"),
+            L10n.text("6. 由于数字商品的特殊性，会员一经开通、权益开始使用后原则上不支持退款；如遇重复扣费或支付异常，请通过「我的-联系客服」与我们联系核实处理。"),
+            L10n.text("7. 无需注册或登录即可购买、恢复订阅；登录仅用于在支持的设备间同步账号内容与会员权益。"),
+            L10n.text("8. 开通即代表您已阅读并同意《会员服务协议》《自动续费服务协议》《隐私政策》和《使用条款（EULA）》。")
+        ].joined(separator: "\n")
     }
 
     // MARK: - Bottom Bar
@@ -520,19 +520,19 @@ struct VipView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PlainButtonStyle())
-                Text("请阅读并同意")
+                Text(L10n.text("请阅读并同意"))
                     .font(.system(size: fs(12)))
                     .foregroundColor(Color(hex: "#999999"))
                 }
                 HStack(spacing: 6) {
                 Button(action: { withAnimation { showAgreement = true } }) {
-                    Text("《会员服务协议》")
+                    Text(L10n.text("《会员服务协议》"))
                         .font(.system(size: fs(12), weight: .bold))
                         .foregroundColor(Color(hex: "#C87830"))
                 }
                 .buttonStyle(PlainButtonStyle())
                 Button(action: { withAnimation { showAutoRenewAgreement = true } }) {
-                    Text("《自动续费协议》")
+                    Text(L10n.text("《自动续费协议》"))
                         .font(.system(size: fs(11), weight: .bold))
                         .foregroundColor(Color(hex: "#C87830"))
                 }
@@ -540,13 +540,13 @@ struct VipView: View {
                 }
                 HStack(spacing: 6) {
                 Button(action: { withAnimation { showPrivacyPolicy = true } }) {
-                    Text("《隐私政策》")
+                    Text(L10n.text("《隐私政策》"))
                         .font(.system(size: fs(11), weight: .bold))
                         .foregroundColor(Color(hex: "#C87830"))
                 }
                 .buttonStyle(PlainButtonStyle())
                 Button(action: { withAnimation { showTermsOfUse = true } }) {
-                    Text("《使用条款》")
+                    Text(L10n.text("《使用条款》"))
                         .font(.system(size: fs(11), weight: .bold))
                         .foregroundColor(Color(hex: "#C87830"))
                 }
@@ -576,9 +576,9 @@ struct VipView: View {
     /// 支付中的按钮文案：优先跟随实时状态，避免只有一个孤零零的小转圈。
     private var payingText: String {
         let msg = vm.statusMessage
-        if msg.contains("确认") { return "支付结果确认中…" }
-        if msg.contains("恢复") { return "正在恢复购买…" }
-        return "正在打开 App Store 支付…"
+        if msg == L10n.text("支付结果确认中…") { return L10n.text("支付结果确认中…") }
+        if msg == L10n.text("正在恢复购买…") { return L10n.text("正在恢复购买…") }
+        return L10n.text("正在打开 App Store 支付…")
     }
 }
 
@@ -616,11 +616,11 @@ private struct VipBenefitsDetailSheet: View {
                             HStack(spacing: 8) {
                                 Image(systemName: "crown.fill")
                                     .foregroundColor(Color(hex: "#F6D28F"))
-                                Text("会员套餐详情")
+                                Text(L10n.text("会员套餐详情"))
                                     .font(.system(size: fs(20), weight: .bold))
                                     .foregroundColor(Color(hex: "#FFEDBD"))
                             }
-                            Text("开通会员，解锁更多 AI 创作能力")
+                            Text(L10n.text("开通会员，解锁更多 AI 创作能力"))
                                 .font(.system(size: fs(12)))
                                 .foregroundColor(Color(hex: "#A89178"))
                         }
@@ -672,15 +672,15 @@ private struct VipBenefitsDetailSheet: View {
         HStack(spacing: 10) {
             quotaCard(
                 icon: "photo.fill",
-                title: "图片生成",
-                free: "\(quota.freeImageLimit()) 张/天",
-                vip: "\(quota.vipImageLimit()) 张/天"
+                title: L10n.text("图片生成"),
+                free: L10n.text("\(quota.freeImageLimit()) 张/天"),
+                vip: L10n.text("\(quota.vipImageLimit()) 张/天")
             )
             quotaCard(
                 icon: "video.fill",
-                title: "视频生成",
-                free: "\(quota.freeVideoLimit()) 次/天",
-                vip: "\(quota.vipVideoLimit()) 次/天"
+                title: L10n.text("视频生成"),
+                free: L10n.text("\(quota.freeVideoLimit()) 次/天"),
+                vip: L10n.text("\(quota.vipVideoLimit()) 次/天")
             )
         }
     }
@@ -695,7 +695,7 @@ private struct VipBenefitsDetailSheet: View {
             .foregroundColor(Color(hex: "#F2D39B"))
 
             HStack {
-                Text("普通用户")
+                Text(L10n.text("普通用户"))
                 Spacer()
                 Text(free)
             }
@@ -703,7 +703,7 @@ private struct VipBenefitsDetailSheet: View {
             .foregroundColor(Color(hex: "#837568"))
 
             HStack {
-                Text("VIP 会员")
+                Text(L10n.text("VIP 会员"))
                 Spacer()
                 Text(vip)
             }
@@ -719,14 +719,14 @@ private struct VipBenefitsDetailSheet: View {
 
     private var detailedBenefits: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("全部会员权益")
+            Text(L10n.text("全部会员权益"))
                 .font(.system(size: fs(14), weight: .bold))
                 .foregroundColor(Color(hex: "#FFEDBD"))
 
             HStack(spacing: 8) {
-                detailBenefit(icon: "person.crop.circle.fill", title: "智能体畅聊", detail: "会员享智能体无限畅聊")
-                detailBenefit(icon: "wand.and.stars", title: "AI 创作", detail: "提升图片与视频生成额度")
-                detailBenefit(icon: "bolt.fill", title: "优先体验", detail: "新能力与专属功能优先使用")
+                detailBenefit(icon: "person.crop.circle.fill", title: L10n.text("智能体畅聊"), detail: L10n.text("会员享智能体无限畅聊"))
+                detailBenefit(icon: "wand.and.stars", title: L10n.text("AI 创作"), detail: L10n.text("提升图片与视频生成额度"))
+                detailBenefit(icon: "bolt.fill", title: L10n.text("优先体验"), detail: L10n.text("新能力与专属功能优先使用"))
             }
         }
     }
@@ -755,14 +755,14 @@ private struct VipBenefitsDetailSheet: View {
 
     private var packageSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("选择会员套餐")
+            Text(L10n.text("选择会员套餐"))
                 .font(.system(size: fs(14), weight: .bold))
                 .foregroundColor(Color(hex: "#FFEDBD"))
 
             if products.isEmpty {
                 HStack(spacing: 8) {
                     CompatProgressView()
-                    Text("正在加载套餐…")
+                    Text(L10n.text("正在加载套餐…"))
                         .font(.system(size: fs(12)))
                         .foregroundColor(Color(hex: "#988571"))
                 }
@@ -784,11 +784,11 @@ private struct VipBenefitsDetailSheet: View {
                     .foregroundColor(selected ? Color(hex: "#E6B765") : Color(hex: "#6E5C4B"))
 
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(product.name)
+                    Text(product.localizedName)
                         .font(.system(size: fs(14), weight: .bold))
                         .foregroundColor(selected ? Color(hex: "#FFEDBD") : .white)
                     if !product.description.isEmpty {
-                        Text(product.description)
+                        Text(product.localizedDescription)
                             .font(.system(size: fs(11)))
                             .foregroundColor(Color(hex: "#988571"))
                             .lineLimit(2)
@@ -820,7 +820,7 @@ private struct VipBenefitsDetailSheet: View {
                         Text("\(priceText(products[selectedIndex]))/\(products[selectedIndex].subscriptionPeriodText)")
                             .font(.system(size: fs(20), weight: .bold))
                     }
-                    Text(memberActive ? "立即续费" : "立即开通会员")
+                    Text(memberActive ? L10n.text("立即续费") : L10n.text("立即开通会员"))
                         .font(.system(size: fs(15), weight: .bold))
                 }
                 .foregroundColor(Color(hex: "#75451F"))
@@ -838,7 +838,7 @@ private struct VipBenefitsDetailSheet: View {
             .disabled(selectedIndex == nil || products.isEmpty)
             .opacity(selectedIndex == nil || products.isEmpty ? 0.5 : 1)
 
-            Text("开通前请阅读并同意页面下方全部协议与政策")
+            Text(L10n.text("开通前请阅读并同意页面下方全部协议与政策"))
                 .font(.system(size: fs(10)))
                 .foregroundColor(Color(hex: "#756757"))
         }
@@ -894,11 +894,14 @@ struct VipProductCard: View {
                     .frame(width: 58, height: 22)
                     .padding(.vertical, 3)
             }
-            Text(product.name)
+            Text(product.localizedName)
                 .font(.system(size: fs(12)))
                 .foregroundColor(nameColor)
+                .lineLimit(2)
+                .minimumScaleFactor(0.85)
+                .multilineTextAlignment(.center)
             if !product.description.isEmpty {
-                Text(product.description)
+                Text(product.localizedDescription)
                     .font(.system(size: fs(10)))
                     .foregroundColor(descColor)
                     .multilineTextAlignment(.center)

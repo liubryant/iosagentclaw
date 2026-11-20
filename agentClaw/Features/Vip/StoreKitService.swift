@@ -26,11 +26,11 @@ final class StoreKitService {
 
         var errorDescription: String? {
             switch self {
-            case .productNotFound:  return "未找到对应的内购商品，请稍后重试"
-            case .notEntitled:      return "支付未完成"
-            case .failedVerification: return "凭证校验失败，请重试"
-            case .pending:          return "支付正在等待确认（如需家长同意），完成后会员将自动开通"
-            case .unknown:          return "支付失败，请稍后重试"
+            case .productNotFound:  return L10n.text("未找到对应的内购商品，请稍后重试")
+            case .notEntitled:      return L10n.text("支付未完成")
+            case .failedVerification: return L10n.text("凭证校验失败，请重试")
+            case .pending:          return L10n.text("支付正在等待确认（如需家长同意），完成后会员将自动开通")
+            case .unknown:          return L10n.text("支付失败，请稍后重试")
             }
         }
     }

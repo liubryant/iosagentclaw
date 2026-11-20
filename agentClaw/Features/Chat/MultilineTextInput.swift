@@ -18,6 +18,7 @@ struct MultilineTextInput: UIViewRepresentable {
         textView.font = UIFont.preferredFont(forTextStyle: .body)
         Self.applyFixedColors(to: textView)
         textView.adjustsFontForContentSizeCategory = true
+        textView.textAlignment = .natural
         textView.isEditable = true
         textView.isSelectable = true
         textView.isUserInteractionEnabled = true

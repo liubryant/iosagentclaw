@@ -21,10 +21,10 @@ struct SettingsPanelView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     private let skills = [
-        SkillItem(name: "PDF", detail: "PDF 表单识别、图片转换、字段提取", enabled: true),
-        SkillItem(name: "PPTX", detail: "演示文稿生成、页面编辑、缩略图", enabled: true),
-        SkillItem(name: "HTML Default", detail: "Markdown 到 HTML 的基础转换", enabled: true),
-        SkillItem(name: "Multi Search Engine", detail: "多搜索源查询与整理", enabled: false)
+        SkillItem(name: "PDF", detail: L10n.text("PDF 表单识别、图片转换、字段提取"), enabled: true),
+        SkillItem(name: "PPTX", detail: L10n.text("演示文稿生成、页面编辑、缩略图"), enabled: true),
+        SkillItem(name: "HTML Default", detail: L10n.text("Markdown 到 HTML 的基础转换"), enabled: true),
+        SkillItem(name: "Multi Search Engine", detail: L10n.text("多搜索源查询与整理"), enabled: false)
     ]
 
     private var appVersion: String {
@@ -74,7 +74,7 @@ struct SettingsPanelView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 22, height: 22)
-                    Text("设置")
+                    Text(L10n.text("设置"))
                         .font(.system(size: 16, weight: .bold))
                         .foregroundColor(Color(red: 0.13, green: 0.13, blue: 0.13))
                 }
@@ -87,8 +87,8 @@ struct SettingsPanelView: View {
             }
             .padding(.bottom, 40)
 
-            menuButton(page: .skills, imageName: "list_skill", title: "技能管理")
-            menuButton(page: .about, imageName: "list_about", title: "关于我们")
+            menuButton(page: .skills, imageName: "list_skill", title: L10n.text("技能管理"))
+            menuButton(page: .about, imageName: "list_about", title: L10n.text("关于我们"))
 
             Spacer()
         }
@@ -105,8 +105,8 @@ struct SettingsPanelView: View {
                     .padding(.bottom, 8)
 
                 HStack(spacing: 6) {
-                    menuButton(page: .skills, imageName: "list_skill", title: "技能")
-                    menuButton(page: .about, imageName: "list_about", title: "关于")
+                    menuButton(page: .skills, imageName: "list_skill", title: L10n.text("技能"))
+                    menuButton(page: .about, imageName: "list_about", title: L10n.text("关于"))
                 }
                 .padding(.bottom, 8)
 
@@ -131,7 +131,7 @@ struct SettingsPanelView: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: 18, height: 18)
-                Text("设置")
+                Text(L10n.text("设置"))
                     .font(.system(size: 13, weight: .bold))
                     .foregroundColor(Color(red: 0.13, green: 0.13, blue: 0.13))
             }
@@ -161,7 +161,7 @@ struct SettingsPanelView: View {
 
     private var skillsPage: some View {
         VStack(alignment: .leading, spacing: 14) {
-            pageHeader(title: "技能管理", subtitle: "扩展智能体的能力：一键集成精选技能与工具")
+            pageHeader(title: L10n.text("技能管理"), subtitle: L10n.text("扩展智能体的能力：一键集成精选技能与工具"))
 
             ScrollView {
                 skillGrid
@@ -203,14 +203,14 @@ struct SettingsPanelView: View {
                     .padding(.top, 8)
 
                     VStack(spacing: 8) {
-                        versionInfoRow(title: "当前版本", detail: appVersion)
+                        versionInfoRow(title: L10n.text("当前版本"), detail: appVersion)
                         if showEnvironmentOption {
                             environmentSwitchRow()
                         }
-                        aboutListRow(title: "用户协议", detail: nil, url: "https://www.cjym123.cn/agreement_agentclaw.html")
-                        aboutListRow(title: "会员服务协议", detail: nil, url: "https://www.cjym123.cn/agreement_agentclaw_vip.html")
-                        aboutListRow(title: "自动续费服务协议", detail: nil, url: "https://www.cjym123.cn/agreement_agentclaw_autorenew.html")
-                        aboutListRow(title: "隐私政策", detail: nil, url: "https://www.cjym123.cn/privacy_agentclaw.html")
+                        aboutListRow(title: L10n.text("用户协议"), detail: nil, url: "https://www.cjym123.cn/agreement_agentclaw.html")
+                        aboutListRow(title: L10n.text("会员服务协议"), detail: nil, url: "https://www.cjym123.cn/agreement_agentclaw_vip.html")
+                        aboutListRow(title: L10n.text("自动续费服务协议"), detail: nil, url: "https://www.cjym123.cn/agreement_agentclaw_autorenew.html")
+                        aboutListRow(title: L10n.text("隐私政策"), detail: nil, url: "https://www.cjym123.cn/privacy_agentclaw.html")
 
                         clearDataButton()
                     }
@@ -296,7 +296,7 @@ struct SettingsPanelView: View {
             Divider().background(Color(red: 0.93, green: 0.93, blue: 0.93))
 
             HStack {
-                Text("内置技能")
+                Text(L10n.text("内置技能"))
                     .font(.system(size: 12))
                     .foregroundColor(.black)
                     .padding(.horizontal, 8)
@@ -313,9 +313,9 @@ struct SettingsPanelView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PlainButtonStyle())
-                .accessibilityLabel("\(skill.name)技能")
-                .accessibilityValue(isSkillEnabled(skill) ? "已开启" : "已关闭")
-                .accessibilityHint("双击切换技能开关")
+                .accessibilityLabel(L10n.text("\(skill.name)技能"))
+                .accessibilityValue(isSkillEnabled(skill) ? L10n.text("已开启") : L10n.text("已关闭"))
+                .accessibilityHint(L10n.text("双击切换技能开关"))
             }
         }
         .padding(14)
@@ -358,7 +358,7 @@ struct SettingsPanelView: View {
             Spacer()
         }
         .padding(.horizontal, 14)
-        .frame(height: 42)
+        .frame(minHeight: 42)
         .background(Color.white)
         .cornerRadius(8)
     }
@@ -382,12 +382,13 @@ struct SettingsPanelView: View {
                 if detail == nil && url != nil {
                     Image("arrow_right")
                         .resizable()
+                        .flipsForRightToLeftLayoutDirection(true)
                         .scaledToFit()
                         .frame(width: 18, height: 18)
                 }
             }
             .padding(.horizontal, 14)
-            .frame(height: 42)
+            .frame(minHeight: 42)
             .background(Color.white)
             .cornerRadius(8)
         }
@@ -401,17 +402,18 @@ struct SettingsPanelView: View {
             }
         }) {
             HStack {
-                Text("清除所有数据")
+                Text(L10n.text("清除所有数据"))
                     .font(.system(size: 12))
                     .foregroundColor(Color(red: 0.13, green: 0.13, blue: 0.13))
                 Spacer()
                 Image("arrow_right")
                     .resizable()
+                    .flipsForRightToLeftLayoutDirection(true)
                     .scaledToFit()
                     .frame(width: 18, height: 18)
             }
             .padding(.horizontal, 14)
-            .frame(height: 42)
+            .frame(minHeight: 42)
             .background(Color.white)
             .cornerRadius(8)
         }
@@ -429,11 +431,11 @@ struct SettingsPanelView: View {
                 }
 
             VStack(alignment: .leading, spacing: 14) {
-                Text("清除所有数据")
+                Text(L10n.text("清除所有数据"))
                     .font(.system(size: 17, weight: .bold))
                     .foregroundColor(Color(red: 0.13, green: 0.13, blue: 0.13))
 
-                Text("此操作将清除所有聊天记录、网关配置等数据，且无法恢复。确定要继续吗？")
+                Text(L10n.text("此操作将清除所有聊天记录、网关配置等数据，且无法恢复。确定要继续吗？"))
                     .font(.system(size: 13))
                     .foregroundColor(Color(red: 0.36, green: 0.36, blue: 0.36))
                     .fixedSize(horizontal: false, vertical: true)
@@ -444,7 +446,7 @@ struct SettingsPanelView: View {
                             showClearDataAlert = false
                         }
                     }) {
-                        Text("取消")
+                        Text(L10n.text("取消"))
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(Color(red: 0.20, green: 0.20, blue: 0.20))
                             .frame(maxWidth: .infinity)
@@ -457,7 +459,7 @@ struct SettingsPanelView: View {
                     Button(action: {
                         clearAllData()
                     }) {
-                        Text("清除")
+                        Text(L10n.text("清除"))
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundColor(.white)
                             .frame(maxWidth: .infinity)
@@ -483,7 +485,7 @@ struct SettingsPanelView: View {
             showEnvironmentAlert = true
         }) {
             HStack {
-                Text("运行环境")
+                Text(L10n.text("运行环境"))
                     .font(.system(size: 12))
                     .foregroundColor(Color(red: 0.13, green: 0.13, blue: 0.13))
                 Spacer()
@@ -492,23 +494,24 @@ struct SettingsPanelView: View {
                     .foregroundColor(Color(red: 0.40, green: 0.40, blue: 0.40))
                 Image("arrow_right")
                     .resizable()
+                    .flipsForRightToLeftLayoutDirection(true)
                     .scaledToFit()
                     .frame(width: 18, height: 18)
             }
             .padding(.horizontal, 14)
-            .frame(height: 42)
+            .frame(minHeight: 42)
             .background(Color.white)
             .cornerRadius(8)
         }
         .buttonStyle(PlainButtonStyle())
         .alert(isPresented: $showEnvironmentAlert) {
             Alert(
-                title: Text("选择运行环境"),
-                message: Text("切换环境后将使用对应的服务器地址"),
-                primaryButton: .default(Text("生产环境")) {
+                title: Text(L10n.text("选择运行环境")),
+                message: Text(L10n.text("切换环境后将使用对应的服务器地址")),
+                primaryButton: .default(Text(L10n.text("生产环境"))) {
                     switchToEnvironment(.production)
                 },
-                secondaryButton: .default(Text("测试环境")) {
+                secondaryButton: .default(Text(L10n.text("测试环境"))) {
                     switchToEnvironment(.testing)
                 }
             )
@@ -569,7 +572,7 @@ struct SettingsPanelView: View {
         HStack(spacing: 0) {
             Spacer()
 
-            Text("ICP备案号：")
+            Text(L10n.text("ICP备案号："))
                 .font(.system(size: 12))
                 .foregroundColor(Color(red: 0.5, green: 0.5, blue: 0.5))
 

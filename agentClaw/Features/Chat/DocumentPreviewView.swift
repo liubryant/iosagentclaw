@@ -49,7 +49,7 @@ private struct LocalImagePreview: View {
                     .scaledToFit()
                     .padding(12)
             } else {
-                Text("图片加载失败")
+                Text(L10n.text("图片加载失败"))
                     .font(.system(size: 14, weight: .medium))
                     .foregroundColor(.white.opacity(0.86))
             }
@@ -115,7 +115,7 @@ private struct DocumentWebPreview: UIViewRepresentable {
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         guard FileManager.default.fileExists(atPath: url.path) else {
-            webView.loadHTMLString(errorHTML("文件不存在：\(url.lastPathComponent)"), baseURL: nil)
+            webView.loadHTMLString(errorHTML(L10n.text("文件不存在：\(url.lastPathComponent)")), baseURL: nil)
             return
         }
 

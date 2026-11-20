@@ -27,7 +27,7 @@ struct CreationGalleryView: View {
     @State private var didStartTitleWritingAnimation = false
     @State private var showsGreetingTitle = true
 
-    private let creationTitle = "今天用AI创作什么？"
+    private let creationTitle = L10n.text("今天用AI创作什么？")
 
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
     private func fs(_ size: CGFloat) -> CGFloat { isPad ? ceil(size * 1.16) : size }
@@ -101,15 +101,24 @@ struct CreationGalleryView: View {
     // MARK: - Header (gradient title, matches Android GradientTextView 27sp)
 
     private var creationHeader: some View {
-        ZStack(alignment: .leading) {
-            titleGradientText("您好，", size: fs(30))
-                .opacity(showsGreetingTitle ? 1 : 0)
-                .blur(radius: showsGreetingTitle ? 0 : 3)
-                .scaleEffect(showsGreetingTitle ? 1 : 0.96)
+        GeometryReader { geometry in
+            // Size against the complete title so the font stays steady while it is revealed.
+            let baseSize = fs(30)
+            let textWidth = (creationTitle as NSString).size(withAttributes: [
+                .font: UIFont.systemFont(ofSize: baseSize)
+            ]).width
+            let titleSize = baseSize * min(1, max(geometry.size.width, 1) / max(textWidth, 1))
+            ZStack(alignment: .leading) {
+                titleGradientText(L10n.text("您好，"), size: baseSize)
+                    .opacity(showsGreetingTitle ? 1 : 0)
+                    .blur(radius: showsGreetingTitle ? 0 : 3)
+                    .scaleEffect(showsGreetingTitle ? 1 : 0.96)
 
-            writingGradientText(creationTitle, size: fs(30))
+                writingGradientText(creationTitle, size: titleSize)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-            .fixedSize(horizontal: true, vertical: false)
+            .frame(height: fs(38))
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.horizontal, isPad ? 28 : 20)
             .padding(.top, isPad ? 36 : 28)
@@ -117,46 +126,22 @@ struct CreationGalleryView: View {
     }
 
     private func writingGradientText(_ text: String, size: CGFloat) -> some View {
-        let characters = Array(text)
-        return HStack(spacing: 0) {
-            ForEach(Array(characters.enumerated()), id: \.offset) { index, character in
-                Text(String(character))
-                    .font(.custom("PingFangSC-Regular", size: size))
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [Color(hex: "#7558F7"), Color(hex: "#D06BCB")],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .opacity(index < titleVisibleCharacterCount ? 1 : 0)
-                    .blur(radius: index < titleVisibleCharacterCount ? 0 : 3.5)
-                    .scaleEffect(index < titleVisibleCharacterCount ? 1 : 0.94, anchor: .bottomLeading)
-                    .rotationEffect(
-                        .degrees(index < titleVisibleCharacterCount ? 0 : (index.isMultiple(of: 2) ? -2.5 : 1.8)),
-                        anchor: .bottom
-                    )
-                    .offset(
-                        x: index < titleVisibleCharacterCount ? 0 : -3,
-                        y: index < titleVisibleCharacterCount ? 0 : (index.isMultiple(of: 3) ? 4 : 6)
-                    )
-                    .shadow(
-                        color: index == titleVisibleCharacterCount - 1
-                            ? Color(hex: "#B65FE0").opacity(0.20)
-                            : Color.clear,
-                        radius: 4,
-                        x: 0,
-                        y: 1
-                    )
+        // Shape whole text runs: separate character views break Arabic joining and word wrapping.
+        titleGradientText(text, size: size)
+            .hidden()
+            .overlay(alignment: .leading) {
+                titleGradientText(String(text.prefix(titleVisibleCharacterCount)), size: size)
             }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(text)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(text)
     }
 
     private func titleGradientText(_ text: String, size: CGFloat) -> some View {
         Text(text)
-            .font(.custom("PingFangSC-Regular", size: size))
+            .font(.system(size: size, weight: .regular))
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+            .multilineTextAlignment(.leading)
             .foregroundStyle(
                 LinearGradient(
                     colors: [Color(hex: "#7558F7"), Color(hex: "#D06BCB")],
@@ -170,6 +155,7 @@ struct CreationGalleryView: View {
         guard !didStartTitleWritingAnimation else { return }
         didStartTitleWritingAnimation = true
         let characterCount = Array(creationTitle).count
+        let characterDelay = min(UInt64(72_000_000), UInt64(1_500_000_000 / max(characterCount, 1)))
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 520_000_000)
             withAnimation(.easeInOut(duration: 0.24)) {
@@ -184,7 +170,7 @@ struct CreationGalleryView: View {
                 }
                 let isPhrasePause = count == 2 || count == 5 || count == 7
                 try? await Task.sleep(
-                    nanoseconds: isPhrasePause ? 130_000_000 : 72_000_000
+                    nanoseconds: isPhrasePause ? characterDelay + 58_000_000 : characterDelay
                 )
             }
         }
@@ -194,8 +180,8 @@ struct CreationGalleryView: View {
 
     private var pillTabBar: some View {
         HStack(spacing: 4) {
-            pillTabButton(title: "图片", tab: .image)
-            pillTabButton(title: "视频", tab: .video)
+            pillTabButton(title: L10n.text("图片"), tab: .image)
+            pillTabButton(title: L10n.text("视频"), tab: .video)
         }
         .padding(4)
         .background(Color(hex: "#F0F0F5"))
@@ -239,30 +225,30 @@ struct CreationGalleryView: View {
         HStack(spacing: 12) {
             if selectedTab == .image {
                 gradientFeatureCard(
-                    title: "文生图",
-                    hint: "一句灵感，生成视觉作品",
+                    title: L10n.text("文生图"),
+                    hint: L10n.text("一句灵感，生成视觉作品"),
                     icon: "sparkles",
                     isPrimary: true,
                     action: { tryLaunchImageChat() }
                 )
                 gradientFeatureCard(
-                    title: "图生图",
-                    hint: "上传参考图，重新设计",
+                    title: L10n.text("图生图"),
+                    hint: L10n.text("上传参考图，重新设计"),
                     icon: "square.stack",
                     isPrimary: false,
                     action: { tryLaunchImageChat() }
                 )
             } else {
                 gradientFeatureCard(
-                    title: "文生视频",
-                    hint: "让文字灵感动起来",
+                    title: L10n.text("文生视频"),
+                    hint: L10n.text("让文字灵感动起来"),
                     icon: "sparkles",
                     isPrimary: true,
                     action: tryLaunchVideoChat
                 )
                 gradientFeatureCard(
-                    title: "图生视频",
-                    hint: "让静态画面自然流动",
+                    title: L10n.text("图生视频"),
+                    hint: L10n.text("让静态画面自然流动"),
                     icon: "square.stack",
                     isPrimary: false,
                     action: tryLaunchVideoChat
@@ -302,16 +288,18 @@ struct CreationGalleryView: View {
                         .foregroundColor(.white)
                     Text(title)
                         .font(.system(size: fs(16), weight: .bold))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.85)
                         .foregroundColor(.white)
                     Text(hint)
                         .font(.system(size: fs(12)))
                         .foregroundColor(.white)
-                        .lineLimit(1)
+                        .lineLimit(2)
                 }
                 .padding(isPad ? 18 : 14)
             }
             .frame(maxWidth: .infinity)
-            .frame(height: isPad ? 128 : 104)
+            .frame(height: isPad ? 156 : 144)
             .contentShape(RoundedRectangle(cornerRadius: 22))
         }
         .buttonStyle(ScaleButtonStyle())
@@ -321,7 +309,7 @@ struct CreationGalleryView: View {
 
     private var inspirationHeader: some View {
         HStack {
-            Text("灵感")
+            Text(L10n.text("灵感"))
                 .font(.system(size: fs(18), weight: .bold))
                 .foregroundColor(Color(hex: "#1C1C22"))
             Spacer()
@@ -357,7 +345,7 @@ struct CreationGalleryView: View {
                 VStack(spacing: 10) {
                     CompatProgressView()
                         .scaleEffect(1.15)
-                    Text(selectedTab == .image ? "图片加载中…" : "视频加载中…")
+                    Text(selectedTab == .image ? L10n.text("图片加载中…") : L10n.text("视频加载中…"))
                         .font(.system(size: fs(13)))
                         .foregroundColor(Color(hex: "#8A8B93"))
                 }
@@ -519,14 +507,14 @@ struct VipUpgradeSheet: View {
 
             quotaCompare(
                 icon: "photo.fill",
-                title: "AI图片生成",
+                title: L10n.text("AI图片生成"),
                 freeUsed: QuotaManager.shared.todayImageCount(),
                 freeLimit: QuotaManager.shared.freeImageLimit(),
                 vipLimit: QuotaManager.shared.vipImageLimit()
             )
             quotaCompare(
                 icon: "video.fill",
-                title: "AI视频生成",
+                title: L10n.text("AI视频生成"),
                 freeUsed: QuotaManager.shared.todayVideoCount(),
                 freeLimit: QuotaManager.shared.freeVideoLimit(),
                 vipLimit: QuotaManager.shared.vipVideoLimit()
@@ -538,7 +526,7 @@ struct VipUpgradeSheet: View {
                 presentationMode.wrappedValue.dismiss()
                 onGoVip?()
             }) {
-                Text("立即开通会员")
+                Text(L10n.text("立即开通会员"))
                     .font(.system(size: 15, weight: .bold))
                     .foregroundColor(.white)
                     .frame(maxWidth: .infinity, minHeight: 44)
@@ -547,7 +535,7 @@ struct VipUpgradeSheet: View {
             }
             .padding(.horizontal, 4)
 
-            Button("稍后再说") { presentationMode.wrappedValue.dismiss() }
+            Button(L10n.text("稍后再说")) { presentationMode.wrappedValue.dismiss() }
                 .font(.system(size: 14))
                 .foregroundColor(.gray)
                 .padding(.bottom, 8)
@@ -558,9 +546,9 @@ struct VipUpgradeSheet: View {
 
     private var upgradeTitle: String {
         switch type {
-        case .image: return "今日图片次数已用完"
-        case .video: return "今日视频次数已用完"
-        case .avatar: return "智能体免费对话次数已用完"
+        case .image: return L10n.text("今日图片次数已用完")
+        case .video: return L10n.text("今日视频次数已用完")
+        case .avatar: return L10n.text("智能体免费对话次数已用完")
         }
     }
 
@@ -576,15 +564,15 @@ struct VipUpgradeSheet: View {
                 )
 
             VStack(alignment: .leading, spacing: 5) {
-                Text("智能体对话")
+                Text(L10n.text("智能体对话"))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundColor(Color(hex: "#1A1A2E"))
-                Text("普通用户：最多 3 次")
+                Text(L10n.text("普通用户：最多 3 次"))
                     .font(.system(size: 12))
                     .foregroundColor(AgentClawDesign.secondaryText)
             }
             Spacer()
-            Label("无限畅聊", systemImage: "checkmark.circle.fill")
+            Label(L10n.text("无限畅聊"), systemImage: "checkmark.circle.fill")
                 .font(.system(size: 13, weight: .bold))
                 .foregroundColor(Color(hex: "#6750F5"))
         }
@@ -609,9 +597,9 @@ struct VipUpgradeSheet: View {
                     Text("\(freeUsed)/\(freeLimit)").font(.system(size: 11)).foregroundColor(.gray)
                 }
                 HStack {
-                    Text("免费 \(freeLimit)次/天")
+                    Text(L10n.text("免费 \(freeLimit)次/天"))
                     Spacer()
-                    Text("会员 \(vipLimit)次/天")
+                    Text(L10n.text("会员 \(vipLimit)次/天"))
                         .foregroundColor(Color(hex: "#6750F5"))
                 }
                 .font(.system(size: 11, weight: .medium))

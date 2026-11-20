@@ -69,6 +69,11 @@
 		PA2000012FB9000000000018 /* PangleAdManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = PA1000012FB9000000000018 /* PangleAdManager.swift */; };
 		PA2000022FB9000000000019 /* PangleSplashAdManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = PA1000022FB9000000000019 /* PangleSplashAdManager.swift */; };
 		TA2000012FB9000000000099 /* TrackingAuthorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = TA1000012FB9000000000099 /* TrackingAuthorization.swift */; };
+		FA1210000000000000000004 = {isa = PBXBuildFile; fileRef = FA1210000000000000000001; };
+		FA1210000000000000000005 = {isa = PBXBuildFile; fileRef = FA1210000000000000000001; };
+		FA1210000000000000000006 = {isa = PBXBuildFile; fileRef = FA1210000000000000000002; };
+		FA1210000000000000000007 = {isa = PBXBuildFile; fileRef = FA1210000000000000000002; };
+		FA1210000000000000000008 = {isa = PBXBuildFile; fileRef = FA1210000000000000000003; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -206,6 +211,9 @@
 		PA1000012FB9000000000018 /* PangleAdManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PangleAdManager.swift; sourceTree = "<group>"; };
 		PA1000022FB9000000000019 /* PangleSplashAdManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PangleSplashAdManager.swift; sourceTree = "<group>"; };
 		TA1000012FB9000000000099 /* TrackingAuthorization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingAuthorization.swift; sourceTree = "<group>"; };
+		FA1210000000000000000001 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Localization/L10n.swift; sourceTree = "<group>"; };
+		FA1210000000000000000002 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localization/Localizable.xcstrings; sourceTree = "<group>"; };
+		FA1210000000000000000003 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localization/InfoPlist.xcstrings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -286,6 +294,10 @@
 				0428199C2FB80F5A0002BDC7 /* ContentView.swift */,
 				042819FE2FB80F620002BDC8 /* LaunchScreen.storyboard */,
 				AB1000012FB9000000000001 /* App/AppConfig.swift */,
+				FA1210000000000000000001,
+				FA1210000000000000000002,
+				FA1210000000000000000003,
+
 				AB1000112FB9000000000011 /* App/AgentClawDesign.swift */,
 				AB1000022FB9000000000002 /* App/DependencyContainer.swift */,
 				AB1000032FB9000000000003 /* Core/Models/JSONValue.swift */,
@@ -526,10 +538,18 @@
 			};
 			buildConfigurationList = 042819922FB80F5A0002BDC7 /* Build configuration list for PBXProject "agentClaw" */;
 			compatibilityVersion = "Xcode 9.3";
-			developmentRegion = en;
+			developmentRegion = "zh-Hans";
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
+				"zh-Hans",
+				"en",
+				"ja",
+				"de",
+				"fr",
+				"es",
+				"zh-Hant-HK",
+				"ko",
+				"ar",
 				Base,
 			);
 			mainGroup = 0428198E2FB80F5A0002BDC7;
@@ -571,6 +591,8 @@
 				042819FF2FB80F620002BDC8 /* LaunchScreen.storyboard in Resources */,
 				NE2000232FB9000000000023 /* creation in Resources */,
 				NE2000242FB9000000000024 /* duix in Resources */,
+				FA1210000000000000000006,
+				FA1210000000000000000008,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -592,6 +614,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FA1210000000000000000007,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -777,6 +800,7 @@
 				AV2000082FB9000000000008 /* Features/Avatar/DuixDigitalHumanView.swift in Sources */,
 				AB2000042FB9000000000004 /* Core/Models/NodeFrame.swift in Sources */,
 				AB2000012FB9000000000001 /* App/AppConfig.swift in Sources */,
+				FA1210000000000000000004,
 				AB2000092FB9000000000009 /* Features/Gateway/GatewayConfig.swift in Sources */,
 				0428199B2FB80F5A0002BDC7 /* agentClawApp.swift in Sources */,
 				AB2000122FB9000000000012 /* Features/Onboarding/OnboardingView.swift in Sources */,
@@ -825,6 +849,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA3000010000000000000001 /* AgentClawWidgets.swift in Sources */,
+				FA1210000000000000000005,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

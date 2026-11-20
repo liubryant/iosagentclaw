@@ -104,10 +104,24 @@ extension Notification.Name {
 }
 
 final class QuickActionAppDelegate: NSObject, UIApplicationDelegate {
+    static func configureQuickActions(_ application: UIApplication) {
+        application.shortcutItems = [
+            UIApplicationShortcutItem(type: AgentClawQuickAction.avatar.rawValue,
+                                      localizedTitle: L10n.text("AI数字人"),
+                                      localizedSubtitle: nil,
+                                      icon: UIApplicationShortcutIcon(systemImageName: "person.crop.circle")),
+            UIApplicationShortcutItem(type: AgentClawQuickAction.image.rawValue,
+                                      localizedTitle: L10n.text("一键生图"),
+                                      localizedSubtitle: nil,
+                                      icon: UIApplicationShortcutIcon(systemImageName: "photo"))
+        ]
+    }
+
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+        Self.configureQuickActions(application)
         if let item = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem {
             QuickActionRouter.shared.route(item)
         }
@@ -200,6 +214,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+        QuickActionAppDelegate.configureQuickActions(application)
         // 合规初始化：仅在用户已同意隐私政策的情况下初始化SDK
         if container.preferences.onboardingCompleted {
             UMengAnalytics.shared.initialize()

@@ -118,7 +118,7 @@ final class GatewayClient {
                 let (bytes, response) = try await URLSession.shared.bytes(for: request)
                 guard let response = response as? HTTPURLResponse else { throw HTTPClientError.invalidResponse }
                 guard (200..<300).contains(response.statusCode) else {
-                    throw HTTPClientError.statusCode(response.statusCode, "对话请求失败，请稍后重试")
+                    throw HTTPClientError.statusCode(response.statusCode, L10n.text("对话请求失败，请稍后重试"))
                 }
                 guard response.mimeType == "text/event-stream" else {
                     var data = Data()
@@ -136,7 +136,7 @@ final class GatewayClient {
                     if payload == "[DONE]" { finished = true; break }
                     let json = try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [String: Any]
                     if let error = json?["error"] as? [String: Any] {
-                        throw HTTPClientError.statusCode(502, error["message"] as? String ?? "生成失败")
+                        throw HTTPClientError.statusCode(502, error["message"] as? String ?? L10n.text("生成失败"))
                     }
                     if let choices = json?["choices"] as? [[String: Any]], let choice = choices.first {
                         if let delta = choice["delta"] as? [String: Any], let text = delta["content"] as? String {
@@ -149,7 +149,7 @@ final class GatewayClient {
                         if let reason = choice["finish_reason"] as? String, !reason.isEmpty { finished = true }
                     }
                 }
-                guard finished else { throw HTTPClientError.statusCode(502, "连接中断，回答未完成，请重试") }
+                guard finished else { throw HTTPClientError.statusCode(502, L10n.text("连接中断，回答未完成，请重试")) }
                 onUpdate(content)
                 completion(.success(content))
             } catch { completion(.failure(error)) }
@@ -167,7 +167,7 @@ final class GatewayClient {
             completion(.failure(NSError(
                 domain: "GatewayClient.ImageEdit",
                 code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "请选择图片并输入编辑描述"]
+                userInfo: [NSLocalizedDescriptionKey: L10n.text("请选择图片并输入编辑描述")]
             )))
             return
         }
@@ -200,7 +200,7 @@ final class GatewayClient {
                         throw NSError(
                             domain: "GatewayClient.ImageEdit",
                             code: 2,
-                            userInfo: [NSLocalizedDescriptionKey: "图片生成完成，但未返回可展示的图片地址"]
+                            userInfo: [NSLocalizedDescriptionKey: L10n.text("图片生成完成，但未返回可展示的图片地址")]
                         )
                     }
                     completion(.success("已为你生成图片。\n\n提示词：\(cleanPrompt)\n\n图片链接1: \(imageURL)"))
@@ -220,7 +220,7 @@ final class GatewayClient {
         guard ensureAIDataSharingConsent(completion: completion) else { return }
         let cleanPrompt = prompt.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanPrompt.isEmpty else {
-            completion(.failure(mediaError("视频描述不能为空")))
+            completion(.failure(mediaError(L10n.text("视频描述不能为空"))))
             return
         }
 
@@ -257,7 +257,7 @@ final class GatewayClient {
                         return
                     }
                     guard let taskID = Self.stringValue(for: "id", in: json), !taskID.isEmpty else {
-                        completion(.failure(self.mediaError("视频任务提交失败：未返回任务 ID")))
+                        completion(.failure(self.mediaError(L10n.text("视频任务提交失败：未返回任务 ID"))))
                         return
                     }
                     self.pollVideo(
@@ -282,7 +282,7 @@ final class GatewayClient {
         completion: @escaping (Result<String, Error>) -> Void
     ) {
         guard Date() <= deadline else {
-            completion(.failure(mediaError("视频生成时间较长，请稍后再试。任务ID：\(taskID)")))
+            completion(.failure(mediaError(L10n.text("视频生成时间较长，请稍后再试。任务ID：\(taskID)"))))
             return
         }
 
@@ -312,11 +312,11 @@ final class GatewayClient {
                         print("video_poll taskID=\(taskID) status=\(status) keys=\(json.keys.sorted())")
                         #endif
                         if ["FAIL", "FAILED", "CANCELED", "CANCELLED"].contains(status) {
-                            completion(.failure(self.mediaError("视频生成失败：\(status)")))
+                            completion(.failure(self.mediaError(L10n.text("视频生成失败：\(status)"))))
                             return
                         }
                         if ["SUCCESS", "SUCCEEDED", "COMPLETED"].contains(status) {
-                            completion(.failure(self.mediaError("视频任务已完成，但服务端未返回视频地址。任务ID：\(taskID)")))
+                            completion(.failure(self.mediaError(L10n.text("视频任务已完成，但服务端未返回视频地址。任务ID：\(taskID)"))))
                             return
                         }
                         self.pollVideo(taskID: taskID, prompt: prompt, deadline: deadline, completion: completion)
@@ -338,7 +338,7 @@ final class GatewayClient {
             completion(.failure(NSError(
                 domain: "GatewayClient.AIDataSharingConsent",
                 code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "请先同意第三方AI服务数据共享授权"]
+                userInfo: [NSLocalizedDescriptionKey: L10n.text("请先同意第三方AI服务数据共享授权")]
             )))
             return false
         }
@@ -355,7 +355,7 @@ final class GatewayClient {
             throw NSError(
                 domain: "GatewayClient.Media",
                 code: 3,
-                userInfo: [NSLocalizedDescriptionKey: "视频接口返回格式不是 JSON"]
+                userInfo: [NSLocalizedDescriptionKey: L10n.text("视频接口返回格式不是 JSON")]
             )
         }
         return json

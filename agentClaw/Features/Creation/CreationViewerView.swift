@@ -61,7 +61,7 @@ struct CreationViewerView: View {
                     HStack(spacing: 8) {
                         Image(systemName: "sparkles")
                             .font(.system(size: 14))
-                        Text("画同款")
+                        Text(L10n.text("画同款"))
                             .font(.system(size: 15, weight: .semibold))
                     }
                     .foregroundColor(Color(hex: "#1A0D08"))

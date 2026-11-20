@@ -11,9 +11,28 @@ struct VipProduct: Identifiable, Codable {
     /// 在购买页明确展示自动续订周期，避免只显示价格而缺少“每周/每月/每年”。
     var subscriptionPeriodText: String {
         let value = "\(appleProductId) \(name) \(description)".lowercased()
-        if value.contains("year") || value.contains("年") || value.contains("annual") { return "年" }
-        if value.contains("month") || value.contains("月") { return "月" }
-        return "周"
+        if value.contains("year") || value.contains("年") || value.contains("annual") { return L10n.text("年") }
+        if value.contains("month") || value.contains("月") { return L10n.text("月") }
+        return L10n.text("周")
+    }
+
+    // Keep server IDs and raw values intact for receipt verification and period inference.
+    var localizedName: String {
+        switch appleProductId {
+        case "cn.agent.vip.week": return L10n.text("Agent周会员")
+        case "cn.agent.vip.month": return L10n.text("月会员")
+        case "cn.agent.vip.year": return L10n.text("年会员")
+        default: return name
+        }
+    }
+
+    var localizedDescription: String {
+        switch appleProductId {
+        case "cn.agent.vip.week": return L10n.text("短期体验 · 灵活续费")
+        case "cn.agent.vip.month": return L10n.text("热门之选 · 畅享全月")
+        case "cn.agent.vip.year": return L10n.text("超值长期 · 尊享一整年")
+        default: return description
+        }
     }
 
     init(from dict: [String: Any]) {
@@ -118,7 +137,7 @@ final class PaymentService {
         let code = json["code"]
         let success = (code as? Int == 0) || (code as? String == "0")
         if !success {
-            let msg = json["msg"] as? String ?? "请求失败"
+            let msg = json["msg"] as? String ?? L10n.text("请求失败")
             throw NSError(domain: "PaymentService", code: 0, userInfo: [NSLocalizedDescriptionKey: msg])
         }
         return json

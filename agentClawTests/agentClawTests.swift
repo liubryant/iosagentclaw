@@ -18,6 +18,51 @@ class agentClawTests: XCTestCase {
         // Put teardown code here. This method is called after the invocation of each test method in the class.
     }
 
+    func testLocalizationResourcesAndInterpolation() throws {
+        for language in ["zh-Hans", "en", "ja", "de", "fr", "es", "zh-Hant-HK", "ko", "ar"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            let settings = L10n.text("设置", bundle: bundle)
+            XCTAssertFalse(settings.isEmpty)
+            if ["en", "de", "fr", "es", "ko", "ar"].contains(language) {
+                XCTAssertNotEqual(settings, "设置", language)
+            }
+            // Inserted user values must remain literal, including percent signs and placeholder-like text.
+            let filename = "100%{1}.pdf"
+            XCTAssertTrue(L10n.text("文件不存在：\(filename)", bundle: bundle).contains(filename))
+        }
+    }
+
+    func testLocalizationDoesNotChangeProductIdentity() {
+        let product = VipProduct(from: ["id": "month", "name": "月会员", "description": "月会员", "price": "25"])
+        XCTAssertEqual(product.appleProductId, "cn.agent.vip.month")
+        XCTAssertEqual(product.name, "月会员")
+        XCTAssertEqual(product.price, "25")
+    }
+
+    func testStoredPresetGreetingUsesCurrentLanguageWithoutChangingHistory() throws {
+        let source = "你好，我是你的智能体助手。你可以直接说话，也可以输入文字。"
+        let saved = AvatarConversationTurn(id: "saved-greeting", role: .assistant, content: source, createdAt: Date(timeIntervalSince1970: 100))
+        for language in ["zh-Hans", "en", "ja", "de", "fr", "es", "zh-Hant-HK", "ko", "ar"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            let displayed = AvatarGreetingPresentation.displayTurn(saved, isFirst: true, bundle: bundle)
+            XCTAssertEqual(displayed.content, bundle.localizedString(forKey: source, value: nil, table: "Localizable"))
+            XCTAssertEqual(displayed.id, saved.id)
+            XCTAssertEqual(displayed.createdAt, saved.createdAt)
+            XCTAssertEqual(saved.content, source)
+            XCTAssertEqual(AvatarGreetingPresentation.displayTurn(saved, isFirst: false, bundle: bundle), saved)
+            let user = AvatarConversationTurn(role: .user, content: source)
+            XCTAssertEqual(AvatarGreetingPresentation.displayTurn(user, isFirst: true, bundle: bundle), user)
+            // A previously localized preset can be displayed in Chinese again.
+            let chinesePath = try XCTUnwrap(Bundle.main.path(forResource: "zh-Hans", ofType: "lproj"))
+            let chinese = try XCTUnwrap(Bundle(path: chinesePath))
+            XCTAssertEqual(AvatarGreetingPresentation.displayTurn(displayed, isFirst: true, bundle: chinese).content, source)
+        }
+        let actualReply = AvatarConversationTurn(role: .assistant, content: "This is an actual answer.")
+        XCTAssertEqual(AvatarGreetingPresentation.displayTurn(actualReply, isFirst: true), actualReply)
+    }
+
     func testExample() throws {
         // This is an example of a functional test case.
         // Use XCTAssert and related functions to verify your tests produce the correct results.

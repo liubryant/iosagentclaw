@@ -1,0 +1,419 @@
+{
+  "sourceLanguage": "zh-Hans",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于拍照上传图片，作为 AI 图像创作和对话参考。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permet de prendre et de télécharger des photos comme référence pour la création d'images IA et les conversations."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used to take and upload photos as a reference for AI image creation and conversations."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa para tomar fotos y subir imágenes, como referencia para la creación de imágenes de IA y el chat."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 画像作成やチャットの参考にするため、写真を撮影して画像をアップロードします。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於拍照上傳圖片，作為 AI 圖像創作和對話參考。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진을 찍어 이미지를 업로드하여 AI 이미지 창작 및 대화의 참고 자료로 사용합니다."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dient zum Aufnehmen und Hochladen von Bildern als Referenz für KI-Bildkreation und Chat."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُستخدم لالتقاط الصور وتحميلها كمرجع لإبداع الصور بالذكاء الاصطناعي والمحادثات."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于连接局域网中的 AI 服务。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permet de se connecter aux services IA du réseau local."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used to connect to AI services on the local area network."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa para conectarse a servicios de IA en la red local."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルネットワーク内の AI サービスに接続するために使用します。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於連接區域網路中的 AI 服務。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 네트워크의 AI 서비스에 연결하는 데 사용합니다."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dient zum Verbinden von KI-Diensten im lokalen Netzwerk."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُستخدم للاتصال بخدمات الذكاء الاصطناعي في الشبكة المحلية."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于和智能体进行语音对话。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permet d'avoir des conversations vocales avec l'agent intelligent."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used for voice conversations with the agent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa para mantener conversaciones de voz con el agente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントと音声で会話するために使用します。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於和智慧體進行語音對話。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "에이전트와 음성 대화를 하는 데 사용합니다."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dient zur Sprachunterhaltung mit Agenten."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُستخدم لإجراء محادثات صوتية مع الوكيل الذكي."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryAddUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于将生成的图片保存到系统相册。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permet d'enregistrer les images générées dans l'album système."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used to save generated images to the system photo album."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa para guardar las imágenes generadas en el álbum del sistema."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成した画像をシステムアルバムに保存するために使用します。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於將生成的圖片儲存到系統相簿。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "생성된 이미지를 시스템 앨범에 저장하는 데 사용합니다."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dient zum Speichern generierter Bilder in der Systemfotomediathek."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُستخدم لحفظ الصور المولدة في ألبوم الصور بالنظام."
+          }
+        }
+      }
+    },
+    "NSPhotoLibraryUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于保存并查看生成的图片。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permet d'enregistrer et de consulter les images générées."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used to save and view generated images."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa para guardar y ver las imágenes generadas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "生成した画像を保存して表示するために使用します。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於儲存並檢視生成的圖片。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "생성된 이미지를 저장하고 확인하는 데 사용합니다."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dient zum Speichern und Anzeigen generierter Bilder."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُستخدم لحفظ وعرض الصور المولدة."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于将你的语音转换为文字并发送给智能体。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permet de convertir votre voix en texte et de l'envoyer à l'agent intelligent."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Used to convert your voice to text and send it to the agent."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se usa para convertir tu voz en texto y enviarlo al agente."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "あなたの音声をテキストに変換してエージェントに送信するために使用します。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於將你的語音轉換為文字並發送給智慧體。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사용자의 음성을 텍스트로 변환하여 에이전트에게 전송하는 데 사용합니다."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dient dazu, deine Stimme in Text umzuwandeln und an den Agenten zu senden."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يُستخدم لتحويل صوتك إلى نص وإرساله إلى الوكيل الذكي."
+          }
+        }
+      }
+    },
+    "NSUserTrackingUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为了向您提供更相关的广告内容和改善广告体验，我们需要您的同意以访问设备的广告标识符。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afin de vous proposer des contenus publicitaires plus pertinents et d'améliorer votre expérience publicitaire, nous avons besoin de votre consentement pour accéder à l'identifiant publicitaire de votre appareil."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To provide you with more relevant ad content and improve your ad experience, we need your consent to access the device's advertising identifier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para ofrecerte contenido publicitario más relevante y mejorar tu experiencia con los anuncios, necesitamos tu consentimiento para acceder al identificador de publicidad del dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "より関連性の高い広告コンテンツを提供し、広告体験を改善するために、デバイスの広告識別子へのアクセスについてお客様の同意が必要です。"
+          }
+        },
+        "zh-Hant-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "為了向您提供更相關的廣告內容和改善廣告體驗，我們需要您的同意以存取裝置的廣告識別碼。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "더 관련성 높은 광고 콘텐츠를 제공하고 광고 경험을 개선하기 위해, 기기의 광고 식별자 접근에 대한 동의가 필요합니다."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um dir relevantere Werbeanzeigen zu bieten und das Werbeerlebnis zu verbessern, benötigen wir deine Zustimmung, um auf die Werbekennung deines Geräts zuzugreifen."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لتزويدك بمحتوى إعلاني أكثر صلة وتحسين تجربة الإعلانات، نحتاج إلى موافقتك للوصول إلى معرف الإعلان بالجهاز."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

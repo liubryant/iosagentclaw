@@ -33,7 +33,7 @@ struct OnboardingView: View {
                                 .frame(width: 72, height: 72)
                                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
 
-	                            Text("个人信息保护提示")
+	                            Text(L10n.text("个人信息保护提示"))
 	                                .font(.system(size: 20, weight: .bold))
 	                                .foregroundColor(titleText)
                         }
@@ -41,24 +41,24 @@ struct OnboardingView: View {
                         // 介绍内容
                         ScrollView(showsIndicators: true) {
                             VStack(alignment: .leading, spacing: 12) {
-	                                Text("欢迎来到 Muse AI！")
+	                                Text(L10n.text("欢迎来到 Muse AI！"))
 	                                    .font(.system(size: 14, weight: .semibold))
 	                                    .foregroundColor(titleText)
 
                                     VStack(alignment: .leading, spacing: 5) {
-                                        Text("AI 模型服务由智谱大模型提供。我们倡导用户遵守相关法律法规及政策，不得使用本服务从事违法违规活动。")
+                                        Text(L10n.text("AI 模型服务由智谱大模型提供。我们倡导用户遵守相关法律法规及政策，不得使用本服务从事违法违规活动。"))
                                             .fixedSize(horizontal: false, vertical: true)
-                                        Text("模型名称：智谱大模型 GLM-4.5")
-                                        Text("授权模型：GLM-4.5")
-                                        Text("授权编号：202606091295564742")
+                                        Text(L10n.text("模型名称：智谱大模型 GLM-4.5"))
+                                        Text(L10n.text("授权模型：GLM-4.5"))
+                                        Text(L10n.text("授权编号：202606091295564742"))
                                     }
                                     .font(.system(size: 13))
                                     .foregroundColor(bodyText)
                                     .lineSpacing(4)
 
                                 VStack(alignment: .leading, spacing: 6) {
-                                    HStack(spacing: 0) {
-	                                        Text("我们将通过")
+                                    VStack(alignment: .leading, spacing: 6) {
+	                                        Text(L10n.text("我们将通过"))
 	                                            .font(.system(size: 13))
 	                                            .foregroundColor(bodyText)
 
@@ -67,13 +67,13 @@ struct OnboardingView: View {
                                                 UIApplication.shared.open(url)
                                             }
                                         }) {
-                                            Text("《用户协议》")
+                                            Text(L10n.text("《用户协议》"))
                                                 .font(.system(size: 13, weight: .medium))
                                                 .foregroundColor(AgentClawDesign.accent)
                                         }
                                         .buttonStyle(PlainButtonStyle())
 
-	                                        Text("和")
+	                                        Text(L10n.text("和"))
 	                                            .font(.system(size: 13))
 	                                            .foregroundColor(bodyText)
 
@@ -82,31 +82,31 @@ struct OnboardingView: View {
                                                 UIApplication.shared.open(url)
                                             }
                                         }) {
-                                            Text("《隐私政策》")
+                                            Text(L10n.text("《隐私政策》"))
                                                 .font(.system(size: 13, weight: .medium))
                                                 .foregroundColor(AgentClawDesign.accent)
                                         }
                                         .buttonStyle(PlainButtonStyle())
                                     }
 
-	                                    Text("帮助您了解我们为您提供的服务、我们如何处理个人信息以及您享有的权利。我们会严格按照相关法律法规要求，采取各种安全措施来保护您的个人信息。")
+	                                    Text(L10n.text("帮助您了解我们为您提供的服务、我们如何处理个人信息以及您享有的权利。我们会严格按照相关法律法规要求，采取各种安全措施来保护您的个人信息。"))
 	                                        .font(.system(size: 13))
 	                                        .foregroundColor(bodyText)
                                         .lineSpacing(4)
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
 
-	                                Text("点击\"同意\"按钮，表示您已知情并同意以上协议和以下约定。")
+	                                Text(L10n.text("点击\"同意\"按钮，表示您已知情并同意以上协议和以下约定。"))
 	                                    .font(.system(size: 13))
 	                                    .foregroundColor(bodyText)
                                     .lineSpacing(4)
                                     .fixedSize(horizontal: false, vertical: true)
 
                                 VStack(alignment: .leading, spacing: 8) {
-                                    Text("1.   为了保障软件的安全运行和账户安全，我们会申请收集您的设备信息、IP地址、MAC地址。")
-                                    Text("2.   保存图片、视频，需要使用您的存储、相机、麦克风权限。")
-                                    Text("3.   我们可能会申请位置权限，用于为您推荐您可能感兴趣的内容。")
-                                    Text("4.   我们尊重您的选择权，您可以删除您的个人数据并管理，我们也为您提供反馈投诉渠道。")
+                                    Text(L10n.text("1.   为了保障软件的安全运行和账户安全，我们会申请收集您的设备信息、IP地址、MAC地址。"))
+                                    Text(L10n.text("2.   保存图片、视频，需要使用您的存储、相机、麦克风权限。"))
+                                    Text(L10n.text("3.   我们可能会申请位置权限，用于为您推荐您可能感兴趣的内容。"))
+                                    Text(L10n.text("4.   我们尊重您的选择权，您可以删除您的个人数据并管理，我们也为您提供反馈投诉渠道。"))
 	                                }
 	                                .font(.system(size: 13))
 	                                .foregroundColor(bodyText)
@@ -126,7 +126,7 @@ struct OnboardingView: View {
                                 // 显示提示对话框，告知用户必须同意才能使用
                                 showDisagreeAlert = true
                             }) {
-	                                Text("不同意")
+	                                Text(L10n.text("不同意"))
 	                                    .font(.system(size: 15, weight: .medium))
 	                                    .foregroundColor(secondaryBodyText)
                                     .frame(maxWidth: .infinity)
@@ -144,7 +144,7 @@ struct OnboardingView: View {
                                     onContinue()
                                 }
                             }) {
-                                Text("同意")
+                                Text(L10n.text("同意"))
                                     .font(.system(size: 15, weight: .semibold))
                                     .foregroundColor(.white)
                                     .frame(maxWidth: .infinity)
@@ -170,16 +170,16 @@ struct OnboardingView: View {
         }
         .alert(isPresented: $showDisagreeAlert) {
             Alert(
-                title: Text("温馨提示"),
-                message: Text("如果您不同意《用户协议》和《隐私政策》，很遗憾我们将无法为您提供服务。"),
-                primaryButton: .default(Text("同意")) {
+                title: Text(L10n.text("温馨提示")),
+                message: Text(L10n.text("如果您不同意《用户协议》和《隐私政策》，很遗憾我们将无法为您提供服务。")),
+                primaryButton: .default(Text(L10n.text("同意"))) {
                     // 用户在二次确认中选择同意：先请求 ATT 权限，再初始化友盟统计
                     TrackingAuthorization.requestIfNeeded {
                         UMengAnalytics.shared.initialize()
                         onContinue()
                     }
                 },
-                secondaryButton: .destructive(Text("放弃使用")) {
+                secondaryButton: .destructive(Text(L10n.text("放弃使用"))) {
                     // 显示告别界面，然后温和退出
                     showGoodbyeScreen = true
                     // 延迟2秒后退出，给用户一个过渡
@@ -200,11 +200,11 @@ struct OnboardingView: View {
                             .font(.system(size: 72))
 
                         VStack(spacing: 12) {
-                            Text("感谢您的访问")
+                            Text(L10n.text("感谢您的访问"))
                                 .font(.system(size: 24, weight: .semibold))
                                 .foregroundColor(.white)
 
-                            Text("期待下次与您相见")
+                            Text(L10n.text("期待下次与您相见"))
                                 .font(.system(size: 16))
                                 .foregroundColor(Color.white.opacity(0.7))
                         }

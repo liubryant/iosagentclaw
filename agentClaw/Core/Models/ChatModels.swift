@@ -86,7 +86,7 @@ struct LocalChatSession: Identifiable, Codable, Equatable {
 
     init(
         id: String = UUID().uuidString,
-        title: String = "新对话",
+        title: String = L10n.text("新对话"),
         updatedAt: Date = Date()
     ) {
         self.id = id

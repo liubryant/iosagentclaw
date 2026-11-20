@@ -30,7 +30,7 @@ final class AuthService {
         let code = json["code"]
         let success = (code as? Int == 0) || (code as? String == "0")
         if !success {
-            let msg = json["msg"] as? String ?? "请求失败"
+            let msg = json["msg"] as? String ?? L10n.text("请求失败")
             throw NSError(domain: "AuthService", code: 0, userInfo: [NSLocalizedDescriptionKey: msg])
         }
         return json

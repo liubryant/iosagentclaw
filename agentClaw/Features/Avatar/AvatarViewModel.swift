@@ -2,7 +2,7 @@ import Combine
 import Foundation
 
 final class AvatarViewModel: ObservableObject {
-    private static let initialGreeting = "你好，我是你的智能体助手。你可以直接说话，也可以输入文字。"
+    private static let initialGreeting = L10n.text("你好，我是你的智能体助手。你可以直接说话，也可以输入文字。")
 
     @Published var draft: String = ""
     @Published private(set) var turns: [AvatarConversationTurn] = []
@@ -55,10 +55,10 @@ final class AvatarViewModel: ObservableObject {
     }
 
     var statusText: String {
-        if isListening { return "正在聆听你的语音" }
-        if isThinking { return "正在组织回答" }
-        if isSpeaking { return "正在播报回答" }
-        return "点击麦克风开始对话"
+        if isListening { return L10n.text("正在聆听你的语音") }
+        if isThinking { return L10n.text("正在组织回答") }
+        if isSpeaking { return L10n.text("正在播报回答") }
+        return L10n.text("点击麦克风开始对话")
     }
 
     var canSubmit: Bool {
@@ -85,7 +85,7 @@ final class AvatarViewModel: ObservableObject {
         speechRecognizer.requestAuthorization { [weak self] granted, message in
             guard let self = self else { return }
             guard granted else {
-                self.setError(message ?? "语音识别未授权")
+                self.setError(message ?? L10n.text("语音识别未授权"))
                 return
             }
             self.isListening = true
@@ -98,7 +98,7 @@ final class AvatarViewModel: ObservableObject {
                 DispatchQueue.main.async {
                     guard let self = self else { return }
                     if self.isListening {
-                        self.setError("语音识别失败：\(message)")
+                        self.setError(L10n.text("语音识别失败：\(message)"))
                     }
                 }
             }
@@ -383,15 +383,15 @@ final class AvatarViewModel: ObservableObject {
         }
         switch nsError.code {
         case NSURLErrorTimedOut:
-            return "网络超时了，请稍后重试"
+            return L10n.text("网络超时了，请稍后重试")
         case NSURLErrorNotConnectedToInternet:
-            return "当前没有网络，请检查连接"
+            return L10n.text("当前没有网络，请检查连接")
         case NSURLErrorNetworkConnectionLost:
-            return "网络连接中断了，请再试一次"
+            return L10n.text("网络连接中断了，请再试一次")
         case NSURLErrorCannotConnectToHost, NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed:
-            return "暂时连不上智能体服务，请检查 Gateway 设置"
+            return L10n.text("暂时连不上智能体服务，请检查 Gateway 设置")
         default:
-            return "请求失败：\(error.localizedDescription)"
+            return L10n.text("请求失败：\(error.localizedDescription)")
         }
     }
 }

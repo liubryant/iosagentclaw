@@ -5,7 +5,7 @@ struct GatewaySettingsView: View {
 
     var body: some View {
         Form {
-            Section(header: Text("对话服务器接口")) {
+            Section(header: Text(L10n.text("对话服务器接口"))) {
                 TextField("https://www.cjym123.cn/v1", text: $viewModel.gatewayURLText)
                     .font(.system(size: 12))
                     .keyboardType(.URL)
@@ -16,7 +16,7 @@ struct GatewaySettingsView: View {
                     .font(.system(size: 12))
 
                 Toggle(isOn: $viewModel.allowInsecureLocalNetwork) {
-                    Text("允许 HTTP 接口")
+                    Text(L10n.text("允许 HTTP 接口"))
                         .font(.system(size: 12))
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
@@ -26,7 +26,7 @@ struct GatewaySettingsView: View {
             Section {
                 Button(action: viewModel.saveAndTest) {
                     HStack {
-                        Text("保存接口地址")
+                        Text(L10n.text("保存接口地址"))
                             .font(.system(size: 12, weight: .medium))
                             .lineLimit(1)
                             .minimumScaleFactor(0.85)
@@ -40,7 +40,7 @@ struct GatewaySettingsView: View {
                 .disabled(isChecking)
             }
 
-            Section(header: Text("状态")) {
+            Section(header: Text(L10n.text("状态"))) {
                 Text(viewModel.status.title)
                     .font(.system(size: 13, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
@@ -54,7 +54,7 @@ struct GatewaySettingsView: View {
             }
         }
         .font(.system(size: 12))
-        .navigationBarTitle("服务器接口", displayMode: .inline)
+        .navigationBarTitle(L10n.text("服务器接口"), displayMode: .inline)
     }
 
     private var isChecking: Bool {

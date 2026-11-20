@@ -167,10 +167,10 @@ struct LoginView: View {
                     }
                     .padding(.top, 32)
 
-                    Text("登录账号")
+                    Text(L10n.text("登录账号"))
                         .font(.system(size: 22, weight: .bold))
                         .foregroundColor(Color(hex: "#1A1A2E"))
-                    Text(vm.isCodeMode ? "手机验证码快速登录" : "手机号密码登录")
+                    Text(vm.isCodeMode ? L10n.text("手机验证码快速登录") : L10n.text("手机号密码登录"))
                         .font(.system(size: 14))
                         .foregroundColor(.gray)
                 }
@@ -179,7 +179,7 @@ struct LoginView: View {
                 VStack(spacing: 16) {
                     // Phone input
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("手机号")
+                        Text(L10n.text("手机号"))
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.gray)
                         HStack {
@@ -187,7 +187,7 @@ struct LoginView: View {
                                 .font(.system(size: 15, weight: .medium))
                                 .foregroundColor(Color(hex: "#6750F5"))
                             Divider().frame(height: 20)
-                            TextField("请输入手机号", text: Binding(
+                            TextField(L10n.text("请输入手机号"), text: Binding(
                                 get: { vm.phone },
                                 set: { vm.phone = String($0.prefix(11)) }
                             ))
@@ -210,11 +210,11 @@ struct LoginView: View {
                     if vm.isCodeMode {
                         // Code input
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("验证码")
+                            Text(L10n.text("验证码"))
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(.gray)
                             HStack {
-                                TextField("请输入6位验证码", text: Binding(
+                                TextField(L10n.text("请输入6位验证码"), text: Binding(
                                     get: { vm.code },
                                     set: { vm.code = String($0.prefix(6)) }
                                 ))
@@ -226,12 +226,12 @@ struct LoginView: View {
                                 Divider().frame(height: 20)
                                 Button(action: { vm.sendCode() }) {
                                     if vm.countdown > 0 {
-                                        Text("\(vm.countdown)s")
+                                        Text(L10n.text("\(vm.countdown)秒"))
                                             .font(.system(size: 13))
                                             .foregroundColor(Color(hex: "#5F6470"))
                                             .frame(width: 72)
                                     } else {
-                                        Text("获取验证码")
+                                        Text(L10n.text("获取验证码"))
                                             .font(.system(size: 13, weight: .medium))
                                             .foregroundColor(vm.canSendCode ? Color(hex: "#6750F5") : Color(hex: "#5F6470"))
                                             .frame(width: 72)
@@ -251,10 +251,10 @@ struct LoginView: View {
                     } else {
                         // Password input
                         VStack(alignment: .leading, spacing: 6) {
-                            Text("密码")
+                            Text(L10n.text("密码"))
                                 .font(.system(size: 13, weight: .medium))
                                 .foregroundColor(.gray)
-                            SecureField("请输入密码（6位以上）", text: $vm.password)
+                            SecureField(L10n.text("请输入密码（6位以上）"), text: $vm.password)
                                 .font(.system(size: 15))
                                 .foregroundColor(Color(hex: "#1A1A2E"))
                                 .accentColor(Color(hex: "#6750F5"))
@@ -290,7 +290,7 @@ struct LoginView: View {
                             if vm.isLoading {
                                 CompatProgressView()
                             } else {
-                                Text("登录")
+                                Text(L10n.text("登录"))
                                     .font(.system(size: 16, weight: .semibold))
                                     .foregroundColor(.white)
                             }
@@ -312,7 +312,7 @@ struct LoginView: View {
                         vm.isCodeMode.toggle()
                         vm.errorMsg = nil
                     }) {
-                        Text(vm.isCodeMode ? "使用密码登录" : "使用验证码登录")
+                        Text(vm.isCodeMode ? L10n.text("使用密码登录") : L10n.text("使用验证码登录"))
                             .font(.system(size: 13))
                             .foregroundColor(Color(hex: "#6750F5"))
                     }
@@ -322,14 +322,14 @@ struct LoginView: View {
 
                 Spacer()
 
-                Text("登录即代表您同意《用户协议》和《隐私政策》")
+                Text(L10n.text("登录即代表您同意《用户协议》和《隐私政策》"))
                     .font(.system(size: 12))
                     .foregroundColor(.gray)
                     .multilineTextAlignment(.center)
                     .padding(.bottom, 24)
                     }
                     .navigationBarTitle("", displayMode: .inline)
-                    .navigationBarItems(leading: Button("取消") {
+                    .navigationBarItems(leading: Button(L10n.text("取消")) {
                         dismissView()
                     })
                 }
@@ -360,10 +360,10 @@ struct LoginView: View {
                 VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("账号管理")
+                        Text(L10n.text("账号管理"))
                             .font(.system(size: 22, weight: .bold))
                             .foregroundColor(Color(hex: "#111827"))
-                        Text("管理当前登录账号")
+                        Text(L10n.text("管理当前登录账号"))
                             .font(.system(size: 13))
                             .foregroundColor(Color(hex: "#6B7280"))
                     }
@@ -394,7 +394,7 @@ struct LoginView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 5) {
-                        Text("已登录")
+                        Text(L10n.text("已登录"))
                             .font(.system(size: 12, weight: .medium))
                             .foregroundColor(Color(hex: "#16A06A"))
                         Text(maskedPhone)
@@ -419,7 +419,7 @@ struct LoginView: View {
                 Spacer(minLength: 28)
 
                 Button(action: { showSetPassword = true }) {
-                    Text("设置密码")
+                    Text(L10n.text("设置密码"))
                         .font(.system(size: 15, weight: .bold))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity, minHeight: 46)
@@ -441,7 +441,7 @@ struct LoginView: View {
                     isLoggedIn = false
                     NotificationCenter.default.post(name: .authStateDidChange, object: nil)
                 }) {
-                    Text("退出登录")
+                    Text(L10n.text("退出登录"))
                         .font(.system(size: 15, weight: .bold))
                         .foregroundColor(Color(hex: "#C2410C"))
                         .frame(maxWidth: .infinity, minHeight: 46)
@@ -502,21 +502,21 @@ struct SetPasswordView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("验证手机号后修改密码")
+                        Text(L10n.text("验证手机号后修改密码"))
                             .font(.system(size: 22, weight: .bold))
                             .foregroundColor(Color(hex: "#1A1A2E"))
-                        Text("验证码将发送至 \(maskedPhone)")
+                        Text(L10n.text("验证码将发送至 \(maskedPhone)"))
                             .font(.system(size: 13))
                             .foregroundColor(.secondary)
                     }
                     .padding(.top, 24)
 
                     VStack(alignment: .leading, spacing: 7) {
-                        Text("验证码")
+                        Text(L10n.text("验证码"))
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.secondary)
                         HStack {
-                            TextField("请输入6位验证码", text: Binding(
+                            TextField(L10n.text("请输入6位验证码"), text: Binding(
                                 get: { code },
                                 set: { code = String($0.filter { $0.isNumber }.prefix(6)) }
                             ))
@@ -527,7 +527,7 @@ struct SetPasswordView: View {
                             .environment(\.colorScheme, .light)
 
                             Button(action: sendCode) {
-                                Text(countdown > 0 ? "\(countdown)s" : (isSendingCode ? "发送中…" : "获取验证码"))
+                                Text(countdown > 0 ? L10n.text("\(countdown)秒") : (isSendingCode ? L10n.text("发送中…") : L10n.text("获取验证码")))
                                     .font(.system(size: 13, weight: .medium))
                                     .foregroundColor(canSendCode ? Color(hex: "#6750F5") : Color(hex: "#5F6470"))
                                     .frame(width: 82)
@@ -541,10 +541,10 @@ struct SetPasswordView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 7) {
-                        Text("新密码")
+                        Text(L10n.text("新密码"))
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.secondary)
-                        SecureField("请输入至少6位新密码", text: $password)
+                        SecureField(L10n.text("请输入至少6位新密码"), text: $password)
                             .font(.system(size: 15))
                             .foregroundColor(Color(hex: "#1A1A2E"))
                             .accentColor(Color(hex: "#6750F5"))
@@ -566,7 +566,7 @@ struct SetPasswordView: View {
                             if isSubmitting {
                                 CompatProgressView()
                             } else {
-                                Text("确认修改")
+                                Text(L10n.text("确认修改"))
                                     .font(.system(size: 16, weight: .semibold))
                                     .foregroundColor(.white)
                             }
@@ -579,12 +579,12 @@ struct SetPasswordView: View {
                 }
                 .padding(.horizontal, 24)
             }
-            .navigationBarTitle(Text("修改密码"), displayMode: .inline)
-            .navigationBarItems(leading: Button("取消") { presentationMode.wrappedValue.dismiss() })
+            .navigationBarTitle(Text(L10n.text("修改密码")), displayMode: .inline)
+            .navigationBarItems(leading: Button(L10n.text("取消")) { presentationMode.wrappedValue.dismiss() })
         }
         .navigationViewStyle(StackNavigationViewStyle())
         .alert(isPresented: $showSuccess) {
-            Alert(title: Text("修改成功"), message: Text("现在可以使用新密码登录。"), dismissButton: .default(Text("完成")) {
+            Alert(title: Text(L10n.text("修改成功")), message: Text(L10n.text("现在可以使用新密码登录。")), dismissButton: .default(Text(L10n.text("完成"))) {
                 presentationMode.wrappedValue.dismiss()
             })
         }

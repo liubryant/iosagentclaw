@@ -40,9 +40,9 @@ enum AppEnvironment {
     var displayName: String {
         switch self {
         case .production:
-            return "生产环境"
+            return L10n.text("生产环境")
         case .testing:
-            return "测试环境"
+            return L10n.text("测试环境")
         }
     }
 }

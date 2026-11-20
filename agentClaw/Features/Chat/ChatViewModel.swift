@@ -47,7 +47,7 @@ final class ChatViewModel: ObservableObject {
                 }
             }
         } else {
-            let initialSession = LocalChatSession(title: "新对话")
+            let initialSession = LocalChatSession(title: L10n.text("新对话"))
             self.sessions = [initialSession]
             self.selectedSessionID = initialSession.id
             self.messagesBySession[initialSession.id] = []
@@ -282,7 +282,7 @@ final class ChatViewModel: ObservableObject {
                 handleResult(.failure(NSError(
                     domain: "ChatViewModel.ImageEdit",
                     code: 1,
-                    userInfo: [NSLocalizedDescriptionKey: "所选图片无法处理，请重新选择"]
+                    userInfo: [NSLocalizedDescriptionKey: L10n.text("所选图片无法处理，请重新选择")]
                 )))
                 return
             }
@@ -340,17 +340,17 @@ final class ChatViewModel: ObservableObject {
         }
         switch nsError.code {
         case NSURLErrorTimedOut:
-            return "网络有点慢，这次生成超时了，请稍后重试～"
+            return L10n.text("网络有点慢，这次生成超时了，请稍后重试～")
         case NSURLErrorNotConnectedToInternet:
-            return "似乎没有网络，请检查网络连接后重试"
+            return L10n.text("似乎没有网络，请检查网络连接后重试")
         case NSURLErrorNetworkConnectionLost:
-            return "网络连接中断了，请稍后重试"
+            return L10n.text("网络连接中断了，请稍后重试")
         case NSURLErrorCannotConnectToHost, NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed:
-            return "暂时连不上服务器，请稍后再试"
+            return L10n.text("暂时连不上服务器，请稍后再试")
         case NSURLErrorCancelled:
-            return "本次生成已取消"
+            return L10n.text("本次生成已取消")
         default:
-            return "网络似乎不太稳定，请稍后重试"
+            return L10n.text("网络似乎不太稳定，请稍后重试")
         }
     }
 
@@ -493,7 +493,7 @@ final class ChatViewModel: ObservableObject {
             return
         }
         var nextSessions = sessions
-        if sessions[index].title == "新对话" {
+        if sessions[index].title == L10n.text("新对话") {
             nextSessions[index].title = text.count > 18 ? String(text.prefix(18)) + "..." : text
         }
         nextSessions[index].updatedAt = Date()
@@ -525,7 +525,7 @@ final class ChatViewModel: ObservableObject {
     func clearAllData() {
         cancelGeneration()
         // 重置为初始状态
-        let initialSession = LocalChatSession(title: "新对话")
+        let initialSession = LocalChatSession(title: L10n.text("新对话"))
         self.sessions = [initialSession]
         self.selectedSessionID = initialSession.id
         self.messagesBySession = [initialSession.id: []]

@@ -11,13 +11,13 @@ final class GatewayConnectionViewModel: ObservableObject {
         var title: String {
             switch self {
             case .idle:
-                return "未连接"
+                return L10n.text("未连接")
             case .checking:
-                return "连接中"
+                return L10n.text("连接中")
             case .connected:
-                return "已连接"
+                return L10n.text("已连接")
             case .failed:
-                return "连接失败"
+                return L10n.text("连接失败")
             }
         }
     }
@@ -83,7 +83,7 @@ enum GatewayConfigError: Error, LocalizedError {
     case invalidURL
 
     var errorDescription: String? {
-        "Gateway 地址无效"
+        L10n.text("Gateway 地址无效")
     }
 }
 

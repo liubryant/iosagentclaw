@@ -10,7 +10,7 @@ final class VipViewModel: ObservableObject {
     @Published var appleExpiresAt: String? = nil
     @Published var appleActive = false
     @Published var currentAppleProductId: String? = nil
-    @Published var statusMessage = "正在加载会员套餐…"
+    @Published var statusMessage = L10n.text("正在加载会员套餐…")
     @Published var isPayEnabled = false
     @Published var isLoading = false
     @Published var selectedChannel = "apple"
@@ -47,8 +47,8 @@ final class VipViewModel: ObservableObject {
         appleActive && selectedProduct?.appleProductId == currentAppleProductId
     }
     var payActionTitle: String {
-        if selectedProductIsCurrent { return "当前套餐" }
-        return memberActive ? "更换套餐" : "立即开通"
+        if selectedProductIsCurrent { return L10n.text("当前套餐") }
+        return memberActive ? L10n.text("更换套餐") : L10n.text("立即开通")
     }
 
     /// 优先展示 App Store 本地化价格(合规要求)，拿不到再回退后端价格。
@@ -65,7 +65,7 @@ final class VipViewModel: ObservableObject {
         memberStatusLoaded = false
         isPayEnabled = false
         pricesReady = false
-        statusMessage = "正在加载会员套餐…"
+        statusMessage = L10n.text("正在加载会员套餐…")
 
         Task {
             if preferences.isLoggedIn,
@@ -132,7 +132,7 @@ final class VipViewModel: ObservableObject {
         do {
             return try await PaymentService.shared.loadProducts()
         } catch {
-            await MainActor.run { self.statusMessage = "\(error.localizedDescription) · 点击重试" }
+            await MainActor.run { self.statusMessage = L10n.text("\(error.localizedDescription) · 点击重试") }
             return []
         }
     }
@@ -149,16 +149,16 @@ final class VipViewModel: ObservableObject {
                 self.memberStatusLoaded = true
                 self.vipExpiresAt = status.expiresAt
                 if status.active, let exp = status.expiresAt {
-                    self.statusMessage = "会员已开通，有效期至 \(exp)"
+                    self.statusMessage = L10n.text("会员已开通，有效期至 \(exp)")
                 } else {
-                    self.statusMessage = "请选择套餐并支付"
+                    self.statusMessage = L10n.text("请选择套餐并支付")
                 }
                 self.updatePayButtonState()
             }
         } catch {
             await MainActor.run {
                 self.memberStatusLoaded = true
-                self.statusMessage = "请选择套餐并支付"
+                self.statusMessage = L10n.text("请选择套餐并支付")
                 self.updatePayButtonState()
             }
         }
@@ -180,16 +180,16 @@ final class VipViewModel: ObservableObject {
         }
         if selectedProduct == nil {
             isPayEnabled = false
-            statusMessage = "请先选择会员套餐"
+            statusMessage = L10n.text("请先选择会员套餐")
         } else if selectedProductIsCurrent {
             isPayEnabled = false
-            statusMessage = "当前套餐已生效，将由 App Store 自动续订"
+            statusMessage = L10n.text("当前套餐已生效，将由 App Store 自动续订")
         } else if memberActive {
             isPayEnabled = true
-            statusMessage = "可通过 App Store 更换订阅套餐"
+            statusMessage = L10n.text("可通过 App Store 更换订阅套餐")
         } else {
             isPayEnabled = true
-            statusMessage = "请选择套餐并支付"
+            statusMessage = L10n.text("请选择套餐并支付")
         }
     }
 
@@ -200,7 +200,7 @@ final class VipViewModel: ObservableObject {
 
     func startPayment() {
         guard isAgreementChecked else {
-            showToast("请先阅读并同意会员、自动续费、隐私政策和使用条款")
+            showToast(L10n.text("请先阅读并同意会员、自动续费、隐私政策和使用条款"))
             return
         }
         let prefs = AppPreferences()
@@ -208,21 +208,21 @@ final class VipViewModel: ObservableObject {
         // 未登录时交由服务端根据 Apple originalTransactionId 找回或创建匿名权益主体。
         let token = prefs.isLoggedIn ? prefs.userAccessToken : nil
         guard let product = selectedProduct else {
-            showToast("请先选择会员套餐")
+            showToast(L10n.text("请先选择会员套餐"))
             return
         }
         guard !product.appleProductId.isEmpty else {
-            showToast("该套餐暂不可购买，请稍后重试")
+            showToast(L10n.text("该套餐暂不可购买，请稍后重试"))
             return
         }
         isPayEnabled = false
         isLoading = true
-        statusMessage = "正在打开 App Store 支付…"
+        statusMessage = L10n.text("正在打开 App Store 支付…")
         Task {
             do {
                 // 1) 唤起苹果收银台完成付款，拿到已签名交易凭证
                 let signed = try await StoreKitService.shared.purchase(productId: product.appleProductId)
-                await MainActor.run { self.statusMessage = "支付结果确认中…" }
+                await MainActor.run { self.statusMessage = L10n.text("支付结果确认中…") }
                 // 2) 交给后端校验并发放会员
                 let verified = try await self.grantWithApple(
                     signed: signed, backendProductId: product.id, token: token
@@ -240,7 +240,7 @@ final class VipViewModel: ObservableObject {
                 await MainActor.run {
                     self.isLoading = false
                     self.isPayEnabled = true
-                    self.statusMessage = "已取消支付"
+                    self.statusMessage = L10n.text("已取消支付")
                 }
             } catch {
                 await MainActor.run {
@@ -283,11 +283,11 @@ final class VipViewModel: ObservableObject {
             self.currentAppleProductId = verified.appleProductId
             self.paySuccess = verified.appleActive && !verified.transactionAlreadyProcessed
             if verified.transactionAlreadyProcessed {
-                self.statusMessage = "当前订阅已生效，本次未生成新的续订周期"
+                self.statusMessage = L10n.text("当前订阅已生效，本次未生成新的续订周期")
             } else {
                 self.statusMessage = verified.appleActive
-                    ? "支付成功，会员已开通" + (verified.appleExpiresAt.map { "，App Store 订阅有效期至 \($0)" } ?? "")
-                    : "支付已完成，正在同步会员状态…"
+                    ? L10n.text("支付成功，会员已开通") + (verified.appleExpiresAt.map { L10n.text("，App Store 订阅有效期至 \($0)") } ?? "")
+                    : L10n.text("支付已完成，正在同步会员状态…")
             }
             self.isPayEnabled = !status.active
             if verified.appleActive && !verified.transactionAlreadyProcessed {
@@ -302,7 +302,7 @@ final class VipViewModel: ObservableObject {
         let prefs = AppPreferences()
         let token = prefs.isLoggedIn ? prefs.userAccessToken : nil
         isLoading = true
-        statusMessage = "正在恢复购买…"
+        statusMessage = L10n.text("正在恢复购买…")
         Task {
             var restoredAny = false
             let transactions = (try? await StoreKitService.shared.restore()) ?? []
@@ -319,11 +319,11 @@ final class VipViewModel: ObservableObject {
             await MainActor.run {
                 self.isLoading = false
                 if didRestore {
-                    self.statusMessage = self.vipExpiresAt.map { "会员权益已恢复，有效期至 \($0)" }
-                        ?? "会员权益已恢复"
+                    self.statusMessage = self.vipExpiresAt.map { L10n.text("会员权益已恢复，有效期至 \($0)") }
+                        ?? L10n.text("会员权益已恢复")
                     self.isPayEnabled = false
                 } else if !self.memberActive {
-                    self.statusMessage = "未找到可恢复的购买记录"
+                    self.statusMessage = L10n.text("未找到可恢复的购买记录")
                     self.isPayEnabled = self.selectedProduct != nil
                 }
             }
@@ -344,7 +344,7 @@ final class VipViewModel: ObservableObject {
                         await MainActor.run {
                             self.memberActive = true
                             self.paySuccess = true
-                            self.statusMessage = "支付成功，会员已开通"
+                            self.statusMessage = L10n.text("支付成功，会员已开通")
                             self.onPaymentSuccess?()
                         }
                         Task { await self.loadMembership(token: token) }
@@ -354,7 +354,7 @@ final class VipViewModel: ObservableObject {
                 if attempt == 5 {
                     await MainActor.run {
                         self.isPayEnabled = true
-                        self.statusMessage = "订单处理中，请稍后重新进入页面查看"
+                        self.statusMessage = L10n.text("订单处理中，请稍后重新进入页面查看")
                     }
                 }
             }

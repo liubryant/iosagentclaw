@@ -12,11 +12,11 @@ enum DuixDigitalHumanState: Equatable {
     var message: String {
         switch self {
         case .idle:
-            return "数字人待初始化"
+            return L10n.text("数字人待初始化")
         case .loading:
-            return "Lily 数字人加载中"
+            return L10n.text("Lily 数字人加载中")
         case .ready:
-            return "Lily 数字人已接入"
+            return L10n.text("Lily 数字人已接入")
         case .unavailable(let message), .failed(let message):
             return message
         }
@@ -76,12 +76,12 @@ final class DuixDigitalHumanController: ObservableObject {
         }
 
         guard let paths = DuixResourceLocator.lilyPaths() else {
-            updateState(.unavailable("缺少 Lily 或基础模型资源"))
+            updateState(.unavailable(L10n.text("缺少 Lily 或基础模型资源")))
             return
         }
 
         guard runtime.isSDKAvailable else {
-            updateState(.unavailable("未检测到 Duix SDK，当前显示静态形象"))
+            updateState(.unavailable(L10n.text("未检测到 Duix SDK，当前显示静态形象")))
             return
         }
 
@@ -167,7 +167,7 @@ final class DuixDigitalHumanController: ObservableObject {
         print("Duix start speech auth=\(authStatus)")
         #endif
         guard authStatus == 1 else {
-            updateState(.failed("Duix 授权或播放状态未就绪：\(authStatus)"))
+            updateState(.failed(L10n.text("Duix 授权或播放状态未就绪：\(authStatus)")))
             currentPlaybackFailed = nil
             return false
         }
@@ -308,7 +308,7 @@ private final class DuixDigitalHumanRuntimeBridge {
     func initialize(basePath: String, digitalPath: String, showView: UIView, completion: @escaping (DuixRuntimeResult) -> Void) {
         DispatchQueue.main.async {
             guard let manager = self.resolveManager() else {
-                completion(.failure("未检测到 GJLDigitalManager"))
+                completion(.failure(L10n.text("未检测到 GJLDigitalManager")))
                 return
             }
 
@@ -319,7 +319,7 @@ private final class DuixDigitalHumanRuntimeBridge {
 
             let selector = NSSelectorFromString("initBaseModel:digitalModel:showView:")
             guard manager.responds(to: selector), let method = manager.method(for: selector) else {
-                completion(.failure("Duix SDK 缺少初始化方法"))
+                completion(.failure(L10n.text("Duix SDK 缺少初始化方法")))
                 return
             }
 
@@ -330,20 +330,20 @@ private final class DuixDigitalHumanRuntimeBridge {
                 self.manager = manager
                 completion(.success)
             } else {
-                completion(.failure("Duix 模型初始化失败：\(code)"))
+                completion(.failure(L10n.text("Duix 模型初始化失败：\(code)")))
             }
         }
     }
 
     func start(completion: @escaping (DuixRuntimeResult) -> Void) {
         guard let manager = manager else {
-            completion(.failure("Duix 尚未初始化"))
+            completion(.failure(L10n.text("Duix 尚未初始化")))
             return
         }
 
         let selector = NSSelectorFromString("toStart:")
         guard manager.responds(to: selector), let method = manager.method(for: selector) else {
-            completion(.failure("Duix SDK 缺少启动方法"))
+            completion(.failure(L10n.text("Duix SDK 缺少启动方法")))
             return
         }
 
@@ -354,7 +354,7 @@ private final class DuixDigitalHumanRuntimeBridge {
             if isSuccess {
                 completion(.success)
             } else {
-                completion(.failure(errorMessage as String? ?? "Duix 渲染启动失败"))
+                completion(.failure(errorMessage as String? ?? L10n.text("Duix 渲染启动失败")))
             }
         }
         function(manager, selector, block)

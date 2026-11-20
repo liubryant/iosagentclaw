@@ -90,7 +90,7 @@ struct AvatarView: View {
                 )
 
                 HStack(spacing: 10) {
-                    Text("AI数字人")
+                    Text(L10n.text("AI数字人"))
                         .font(.system(size: 24, weight: .bold, design: .rounded))
                         .foregroundStyle(
                             LinearGradient(
@@ -126,7 +126,7 @@ struct AvatarView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "sparkles")
                         .font(.system(size: 12, weight: .semibold))
-                    Text("长按试一试")
+                    Text(L10n.text("长按试一试"))
                         .font(.system(size: 12, weight: .semibold))
                 }
                 .foregroundColor(.white.opacity(0.92))
@@ -240,7 +240,7 @@ struct AvatarView: View {
 
     private var legacyAvatarHeader: some View {
         VStack(alignment: .leading, spacing: 4) {
-                Text("AI数字人")
+                Text(L10n.text("AI数字人"))
                     .font(.system(size: 18, weight: .bold))
                     .foregroundColor(.white)
                 Text(viewModel.statusText)
@@ -297,11 +297,14 @@ struct AvatarView: View {
                     }
 
                     ForEach(viewModel.turns) { turn in
+                        let displayedTurn = AvatarGreetingPresentation.displayTurn(
+                            turn, isFirst: viewModel.turns.first?.id == turn.id
+                        )
                         AvatarTurnBubble(
-                            turn: turn,
+                            turn: displayedTurn,
                             highlightedRange: viewModel.highlightedTurnID == turn.id ? viewModel.highlightedSpeechRange : nil,
                             canReadAloud: !viewModel.isThinking && !viewModel.isListening,
-                            onReadAloud: { viewModel.readAloud(turn) }
+                            onReadAloud: { viewModel.readAloud(displayedTurn) }
                         )
                             .id(turn.id)
                     }
@@ -376,7 +379,7 @@ struct AvatarView: View {
                 }
                 .buttonStyle(PlainButtonStyle())
 
-                TextField("和智能体说点什么", text: $viewModel.draft)
+                TextField(L10n.text("和智能体说点什么"), text: $viewModel.draft)
                     .focused($inputFocused)
                     .font(.system(size: 14))
                     .padding(.horizontal, 12)
@@ -405,7 +408,7 @@ struct AvatarView: View {
                 Button(action: viewModel.stopAll) {
                     HStack(spacing: 6) {
                         Image(systemName: "xmark.circle")
-                        Text("停止当前会话")
+                        Text(L10n.text("停止当前会话"))
                     }
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(AgentClawDesign.secondaryText.opacity(0.68))
@@ -608,7 +611,7 @@ private struct AvatarTurnBubble: View {
             }
 
             VStack(alignment: .leading, spacing: 5) {
-                Text(turn.role == .user ? "我" : "智能体")
+                Text(turn.role == .user ? L10n.text("我") : L10n.text("智能体"))
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(AgentClawDesign.secondaryText)
                 VStack(alignment: .leading, spacing: 2) {
@@ -636,14 +639,14 @@ private struct AvatarTurnBubble: View {
                 .textSelection(.enabled)
                 .contextMenu {
                     Button(action: onReadAloud) {
-                        Label("朗读", systemImage: "speaker.wave.2.fill")
+                        Label(L10n.text("朗读"), systemImage: "speaker.wave.2.fill")
                     }
                     .disabled(!canReadAloud)
 
                     Button {
                         UIPasteboard.general.string = turn.content
                     } label: {
-                        Label("复制", systemImage: "doc.on.doc")
+                        Label(L10n.text("复制"), systemImage: "doc.on.doc")
                     }
                 }
             }
@@ -693,14 +696,14 @@ private func avatarSpeechScrollID(turnID: String, location: Int) -> String {
 
 private struct AvatarThinkingIndicator: View {
     private static let statuses = [
-        "思考中…",
-        "正在理解你的需求…",
-        "正在规划任务步骤…",
-        "正在调用Search Skill…",
-        "搜索相关信息…",
-        "正在查询可用结果…",
-        "正在分析关键信息…",
-        "正在生成回答…"
+        L10n.text("思考中…"),
+        L10n.text("正在理解你的需求…"),
+        L10n.text("正在规划任务步骤…"),
+        L10n.text("正在调用Search Skill…"),
+        L10n.text("搜索相关信息…"),
+        L10n.text("正在查询可用结果…"),
+        L10n.text("正在分析关键信息…"),
+        L10n.text("正在生成回答…")
     ]
 
     @State private var index = 0

@@ -31,7 +31,7 @@ final class GeneratedDocumentStore {
             throw NSError(
                 domain: "GeneratedDocumentStore.Image",
                 code: 1,
-                userInfo: [NSLocalizedDescriptionKey: "图片编码失败"]
+                userInfo: [NSLocalizedDescriptionKey: L10n.text("图片编码失败")]
             )
         }
         try data.write(to: destination, options: .atomic)
@@ -88,7 +88,7 @@ final class GeneratedDocumentStore {
 
         let display = removeFileBlocks(from: assistantContent)
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let fallbackDisplay = saved.isEmpty ? assistantContent : "已生成 \(saved.count) 个文件。"
+        let fallbackDisplay = saved.isEmpty ? assistantContent : L10n.text("已生成 \(saved.count) 个文件。")
         return GeneratedDocumentSaveResult(
             displayContent: display.isEmpty ? fallbackDisplay : display,
             documents: saved
@@ -125,7 +125,7 @@ final class GeneratedDocumentStore {
                 completion(.failure(NSError(
                     domain: "GeneratedDocumentStore.Media",
                     code: httpResponse.statusCode,
-                    userInfo: [NSLocalizedDescriptionKey: "视频下载失败（HTTP \(httpResponse.statusCode)）"]
+                    userInfo: [NSLocalizedDescriptionKey: L10n.text("视频下载失败（HTTP \(httpResponse.statusCode)）")]
                 )))
                 return
             }
@@ -133,7 +133,7 @@ final class GeneratedDocumentStore {
                 completion(.failure(NSError(
                     domain: "GeneratedDocumentStore.Media",
                     code: 1,
-                    userInfo: [NSLocalizedDescriptionKey: "视频下载失败"]
+                    userInfo: [NSLocalizedDescriptionKey: L10n.text("视频下载失败")]
                 )))
                 return
             }

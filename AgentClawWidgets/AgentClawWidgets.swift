@@ -96,8 +96,8 @@ private struct AssistantShortcutWidgetView: View {
             }
 
             HStack(spacing: shortcutSpacing) {
-                shortcutLink(symbol: "camera", label: "相机", destination: imageURL)
-                shortcutLink(symbol: "waveform", label: "语音", destination: avatarURL)
+                shortcutLink(symbol: "camera", label: L10n.text("相机"), destination: imageURL)
+                shortcutLink(symbol: "waveform", label: L10n.text("语音"), destination: avatarURL)
             }
             .frame(width: controlsWidth)
         }
@@ -167,15 +167,15 @@ private struct ImageShortcutWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: ShortcutProvider()) { _ in
             ShortcutWidgetView(
-                title: "一键生图",
-                subtitle: "把灵感变成作品",
+                title: L10n.text("一键生图"),
+                subtitle: L10n.text("把灵感变成作品"),
                 symbol: "photo.on.rectangle.angled",
                 colors: [Color(red: 0.43, green: 0.30, blue: 0.98), Color(red: 0.83, green: 0.34, blue: 0.78)],
                 url: URL(string: "agentclaw://quick/image")!
             )
         }
-        .configurationDisplayName("一键生图")
-        .description("快速打开 AgentClaw AI 画图。")
+        .configurationDisplayName(L10n.text("一键生图"))
+        .description(L10n.text("快速打开 AgentClaw AI 画图。"))
         .supportedFamilies([.systemSmall])
     }
 }
@@ -187,8 +187,8 @@ private struct AvatarShortcutWidget: Widget {
         StaticConfiguration(kind: kind, provider: ShortcutProvider()) { _ in
             AssistantShortcutWidgetView()
         }
-        .configurationDisplayName("Muse AI 快捷入口")
-        .description("快速打开对话、相机生图和语音智能体。")
+        .configurationDisplayName(L10n.text("Muse AI 快捷入口"))
+        .description(L10n.text("快速打开对话、相机生图和语音智能体。"))
         .supportedFamilies([.systemSmall])
     }
 }

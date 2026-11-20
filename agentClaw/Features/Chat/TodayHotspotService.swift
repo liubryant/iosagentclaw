@@ -29,13 +29,13 @@ final class TodayHotspotService {
             }
             guard let data = data,
                   let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-                completion(.failure(Self.error("响应解析失败")))
+                completion(.failure(Self.error(L10n.text("响应解析失败"))))
                 return
             }
             // code 字段可能是 Int 或 String
             let code = (root["code"] as? String) ?? (root["code"] as? Int).map { "\($0)" } ?? ""
             guard code == "0", let array = root["data"] as? [[String: Any]] else {
-                let msg = root["msg"] as? String ?? "今日热点加载失败"
+                let msg = root["msg"] as? String ?? L10n.text("今日热点加载失败")
                 completion(.failure(Self.error(msg)))
                 return
             }
@@ -47,7 +47,7 @@ final class TodayHotspotService {
                 return TodayHotspotItem(title: title, subtitle: sub, prompt: prompt)
             }
             if items.isEmpty {
-                completion(.failure(Self.error("今日热点没有可展示内容")))
+                completion(.failure(Self.error(L10n.text("今日热点没有可展示内容"))))
             } else {
                 completion(.success(items))
             }

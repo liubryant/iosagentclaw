@@ -175,25 +175,25 @@ struct ShellView: View {
             switch alert {
             case .pendingAction(let action):
                 return Alert(
-                    title: Text("确认切换对话?"),
-                    message: Text("当前回答仍在生成，是否先停止并切换？"),
-                    primaryButton: .default(Text("确定")) { performPendingSessionAction(action) },
-                    secondaryButton: .cancel(Text("取消")) { pendingSessionAction = nil }
+                    title: Text(L10n.text("确认切换对话?")),
+                    message: Text(L10n.text("当前回答仍在生成，是否先停止并切换？")),
+                    primaryButton: .default(Text(L10n.text("确定"))) { performPendingSessionAction(action) },
+                    secondaryButton: .cancel(Text(L10n.text("取消"))) { pendingSessionAction = nil }
                 )
             case .deleteSession(let session):
                 return Alert(
-                    title: Text("删除对话"),
-                    message: Text("确定要删除这个对话吗？此操作无法撤销。"),
-                    primaryButton: .destructive(Text("删除")) {
+                    title: Text(L10n.text("删除对话")),
+                    message: Text(L10n.text("确定要删除这个对话吗？此操作无法撤销。")),
+                    primaryButton: .destructive(Text(L10n.text("删除"))) {
                         chatViewModel.deleteSession(session)
                         sessionToDelete = nil
                     },
-                    secondaryButton: .cancel(Text("取消")) {
+                    secondaryButton: .cancel(Text(L10n.text("取消"))) {
                         sessionToDelete = nil
                     }
                 )
             case .message(let title, let message):
-                return Alert(title: Text(title), message: Text(message), dismissButton: .default(Text("知道了")))
+                return Alert(title: Text(title), message: Text(message), dismissButton: .default(Text(L10n.text("知道了"))))
             }
         }
     }
@@ -425,7 +425,7 @@ struct ShellView: View {
             if source == .camera {
                 ImageCaptureAvailability.requestCameraAccessIfNeeded { availability in
                     guard availability.isAvailable else {
-                        activeShellAlert = .message(title: "无法拍照", message: availability.message)
+                        activeShellAlert = .message(title: L10n.text("无法拍照"), message: availability.message)
                         return
                     }
                     activeCameraImagePickerSource = source
@@ -494,7 +494,7 @@ struct ShellView: View {
             Button(action: { requestNewSession() }) {
                 HStack(spacing: 3) {
                     Image(systemName: "square.and.pencil")
-                    Text("新对话")
+                    Text(L10n.text("新对话"))
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
                     Spacer()
@@ -519,20 +519,20 @@ struct ShellView: View {
 
             // Bottom nav items (matches Android sidebar bottom section)
             VStack(spacing: 4) {
-                sidebarNavItem(icon: "sparkles", title: "灵感泉涌", subtitle: "提示词模板") {
+                sidebarNavItem(icon: "sparkles", title: L10n.text("灵感泉涌"), subtitle: L10n.text("提示词模板")) {
                     destination = .ideas
                 }
-                sidebarNavItem(icon: "folder", title: "文件", subtitle: "文件与分享") {
+                sidebarNavItem(icon: "folder", title: L10n.text("文件"), subtitle: L10n.text("文件与分享")) {
                     isDocumentsPresented = true
                 }
                 sidebarNavItem(
                     icon: "person.badge.key",
-                    title: isAccountLoggedIn ? "账号" : "登录",
-                    subtitle: isAccountLoggedIn ? maskedAccountPhone : "登录解锁"
+                    title: isAccountLoggedIn ? L10n.text("账号") : L10n.text("登录"),
+                    subtitle: isAccountLoggedIn ? maskedAccountPhone : L10n.text("登录解锁")
                 ) {
                     showLogin = true
                 }
-                sidebarNavItem(icon: "slide_setting", title: "设置", subtitle: "技能和关于", isCustomIcon: true) {
+                sidebarNavItem(icon: "slide_setting", title: L10n.text("设置"), subtitle: L10n.text("技能和关于"), isCustomIcon: true) {
                     isSettingsPresented = true
                 }
 
@@ -543,12 +543,12 @@ struct ShellView: View {
                             .font(.system(size: 10, weight: .bold))
                             .foregroundColor(Color(hex: "#F5D69D"))
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("VIP 会员")
+                            Text(L10n.text("VIP 会员"))
                                 .font(.system(size: 11, weight: .bold))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
                                 .foregroundColor(Color(hex: "#F5D69D"))
-                            Text("解锁满血 AI")
+                            Text(L10n.text("解锁满血 AI"))
                                 .font(.system(size: 10, weight: .medium))
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.8)
@@ -581,7 +581,7 @@ struct ShellView: View {
                 .foregroundColor(AgentClawDesign.secondaryText)
             ZStack(alignment: .leading) {
                 if sidebarQuery.isEmpty {
-                    Text("搜索历史")
+                    Text(L10n.text("搜索历史"))
                         .font(.system(size: 11, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
@@ -702,7 +702,7 @@ struct ShellView: View {
     }
 
     private var maskedAccountPhone: String {
-        guard accountPhone.count >= 7 else { return accountPhone.isEmpty ? "账号管理" : accountPhone }
+        guard accountPhone.count >= 7 else { return accountPhone.isEmpty ? L10n.text("账号管理") : accountPhone }
         return String(accountPhone.prefix(3)) + "****" + String(accountPhone.suffix(4))
     }
 
@@ -861,6 +861,7 @@ private struct NativeAgentTabBar: UIViewRepresentable {
     func makeUIView(context: Context) -> UITabBar {
         let tabBar = UITabBar()
         tabBar.delegate = context.coordinator
+        tabBar.semanticContentAttribute = context.environment.layoutDirection == .rightToLeft ? .forceRightToLeft : .forceLeftToRight
         tabBar.isTranslucent = true
         tabBar.tintColor = .systemBlue
         tabBar.unselectedItemTintColor = .secondaryLabel
@@ -892,10 +893,10 @@ private struct NativeAgentTabBar: UIViewRepresentable {
         let chatIcon = UIImage.SymbolConfiguration(pointSize: 15, weight: .regular)
         let profileIcon = UIImage.SymbolConfiguration(pointSize: 19, weight: .regular)
         let definitions: [(String, UIImage?)] = [
-            ("画图", UIImage(systemName: "photo.on.rectangle.angled", withConfiguration: drawingIcon)),
-            ("对话", UIImage(systemName: "bubble.left.and.bubble.right", withConfiguration: chatIcon)),
-            ("智能体", Self.avatarTabImage()),
-            ("我的", UIImage(systemName: "person.circle", withConfiguration: profileIcon))
+            (L10n.text("画图"), UIImage(systemName: "photo.on.rectangle.angled", withConfiguration: drawingIcon)),
+            (L10n.text("对话"), UIImage(systemName: "bubble.left.and.bubble.right", withConfiguration: chatIcon)),
+            (L10n.text("智能体"), Self.avatarTabImage()),
+            (L10n.text("我的"), UIImage(systemName: "person.circle", withConfiguration: profileIcon))
         ]
 
         tabBar.items = definitions.enumerated().map { index, definition in
@@ -905,6 +906,7 @@ private struct NativeAgentTabBar: UIViewRepresentable {
                 selectedImage: nil
             )
             item.tag = index
+            item.accessibilityIdentifier = "main.tab.\(index)"
             return item
         }
         if let items = tabBar.items, items.indices.contains(selectedIndex) {
@@ -935,6 +937,7 @@ private struct NativeAgentTabBar: UIViewRepresentable {
 
     func updateUIView(_ tabBar: UITabBar, context: Context) {
         context.coordinator.onSelect = onSelect
+        tabBar.semanticContentAttribute = context.environment.layoutDirection == .rightToLeft ? .forceRightToLeft : .forceLeftToRight
         if let items = tabBar.items,
            items.indices.contains(selectedIndex),
            tabBar.selectedItem !== items[selectedIndex] {
@@ -1002,11 +1005,11 @@ struct DocumentsListView: View {
                             HStack(spacing: 8) {
                                 Image(systemName: "folder")
                                     .font(.system(size: 18, weight: .semibold))
-                                Text("文件管理")
+                                Text(L10n.text("文件管理"))
                                     .font(.system(size: 20, weight: .bold))
                                     .foregroundColor(Color(red: 0.13, green: 0.13, blue: 0.13))
                             }
-                            Text("所有对话生成并保存的图片、视频和文件")
+                            Text(L10n.text("所有对话生成并保存的图片、视频和文件"))
                                 .font(.system(size: 12))
                                 .foregroundColor(AgentClawDesign.secondaryText)
                         }
@@ -1027,7 +1030,7 @@ struct DocumentsListView: View {
                             Image(systemName: "photo.on.rectangle")
                                 .font(.system(size: 48))
                                 .foregroundColor(Color.gray.opacity(0.5))
-                            Text("暂无保存的内容")
+                            Text(L10n.text("暂无保存的内容"))
                                 .font(.system(size: 14))
                                 .foregroundColor(Color.gray)
                         }
@@ -1074,7 +1077,7 @@ struct DocumentsListView: View {
                         .foregroundColor(Color(red: 0.13, green: 0.13, blue: 0.13))
                         .lineLimit(1)
                     HStack(spacing: 4) {
-                        Text("点击预览")
+                        Text(L10n.text("点击预览"))
                             .font(.system(size: 12))
                             .foregroundColor(AgentClawDesign.secondaryText)
                         Text("·")
@@ -1092,7 +1095,7 @@ struct DocumentsListView: View {
                     HStack(spacing: 4) {
                         Image(systemName: "square.and.arrow.up")
                             .font(.system(size: 12))
-                        Text("分享")
+                        Text(L10n.text("分享"))
                             .font(.system(size: 12, weight: .medium))
                     }
                     .foregroundColor(.white)
@@ -1129,10 +1132,10 @@ struct DocumentsListView: View {
     private func relativeTimeString(from date: Date) -> String {
         let now = Date()
         let interval = now.timeIntervalSince(date)
-        if interval < 60 { return "刚刚" }
-        if interval < 3600 { return "\(Int(interval / 60))分钟前" }
-        if interval < 86400 { return "\(Int(interval / 3600))小时前" }
-        if interval < 604800 { return "\(Int(interval / 86400))天前" }
+        if interval < 60 { return L10n.text("刚刚") }
+        if interval < 3600 { return L10n.text("\(Int(interval / 60))分钟前") }
+        if interval < 86400 { return L10n.text("\(Int(interval / 3600))小时前") }
+        if interval < 604800 { return L10n.text("\(Int(interval / 86400))天前") }
         let formatter = DateFormatter()
         formatter.dateFormat = "MM-dd HH:mm"
         return formatter.string(from: date)

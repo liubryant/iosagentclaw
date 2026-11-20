@@ -33,8 +33,8 @@ struct ChatView: View {
 
     private let quickPrompts = [
         QuickPrompt(
-            title: "安装你的第一个Skill",
-            subtitle: "一键解锁自动化超能力",
+            title: L10n.text("安装你的第一个Skill"),
+            subtitle: L10n.text("一键解锁自动化超能力"),
             prompt: "帮我规划并安装第一个适合日常自动化的 Skill，需要包含用途、安装步骤和验证方式。",
             imageName: "img_chat_idea_skill",
             background: LinearGradient(
@@ -47,8 +47,8 @@ struct ChatView: View {
             )
         ),
         QuickPrompt(
-            title: "自动化生活助手",
-            subtitle: "自动下载应用、淘宝购物",
+            title: L10n.text("自动化生活助手"),
+            subtitle: L10n.text("自动下载应用、淘宝购物"),
             prompt: "打开应用宝帮我下载 应用名称：",
             imageName: "img_chat_idea_life",
             background: LinearGradient(
@@ -61,8 +61,8 @@ struct ChatView: View {
             )
         ),
         QuickPrompt(
-            title: "办公文档生成",
-            subtitle: "一句话写竞品分析、会议纪要",
+            title: L10n.text("办公文档生成"),
+            subtitle: L10n.text("一句话写竞品分析、会议纪要"),
             prompt: "帮我生成一份办公文档助手模板，支持竞品分析、会议纪要和待办事项输出。",
             imageName: "img_chat_idea_docs",
             background: LinearGradient(
@@ -149,7 +149,7 @@ struct ChatView: View {
             )
         }
         .alert(item: $pickerAlert) { alert in
-            Alert(title: Text(alert.title), message: Text(alert.message), dismissButton: .default(Text("知道了")))
+            Alert(title: Text(alert.title), message: Text(alert.message), dismissButton: .default(Text(L10n.text("知道了"))))
         }
         .chatFullScreenCover(item: $activeVideoPlayback) { item in
             FullScreenGeneratedVideoView(item: item, saveStatus: $videoSaveStatus)
@@ -162,7 +162,7 @@ struct ChatView: View {
             if source == .camera {
                 ImageCaptureAvailability.requestCameraAccessIfNeeded { availability in
                     guard availability.isAvailable else {
-                        pickerAlert = PickerAlertMessage(title: "无法拍照", message: availability.message)
+                        pickerAlert = PickerAlertMessage(title: L10n.text("无法拍照"), message: availability.message)
                         return
                     }
                     activeCameraPickerSource = source
@@ -239,7 +239,7 @@ struct ChatView: View {
             .frame(width: 48, height: 48)
             .shadow(color: Color(hex: "#7658F7").opacity(0.22), radius: 8, x: 0, y: 4)
 
-            Text("7x24小时，随时随地召唤的全能电脑AI助手")
+            Text(L10n.text("7x24小时，随时随地召唤的全能电脑AI助手"))
                 .font(.system(size: 12))
                 .foregroundColor(AgentClawDesign.secondaryText)
                 .multilineTextAlignment(.center)
@@ -314,7 +314,7 @@ struct ChatView: View {
             }
 
             VStack(alignment: message.role == .user ? .trailing : .leading, spacing: 5) {
-                Text(message.role == .user ? "我" : "Agent")
+                Text(message.role == .user ? L10n.text("我") : "Agent")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(AgentClawDesign.secondaryText)
 
@@ -362,7 +362,7 @@ struct ChatView: View {
                                 HStack(spacing: 5) {
                                     Image(systemName: copiedMessageID == message.id ? "checkmark" : "doc.on.doc")
                                         .font(.system(size: 13, weight: .semibold))
-                                    Text(copiedMessageID == message.id ? "已复制" : "复制")
+                                    Text(copiedMessageID == message.id ? L10n.text("已复制") : L10n.text("复制"))
                                         .font(.system(size: 14, weight: .semibold))
                                 }
                                 .foregroundColor(message.role == .user ? AgentClawDesign.accent : Color(hex: "#2E3138"))
@@ -392,7 +392,7 @@ struct ChatView: View {
                                         })
                                     }
                                 } label: {
-                                    Label(readingMessageID == message.id ? "停止" : "朗读", systemImage: readingMessageID == message.id ? "stop.fill" : "speaker.wave.2.fill")
+                                    Label(readingMessageID == message.id ? L10n.text("停止") : L10n.text("朗读"), systemImage: readingMessageID == message.id ? "stop.fill" : "speaker.wave.2.fill")
                                         .font(.system(size: 14, weight: .semibold))
                                         .foregroundColor(Color(hex: "#2E3138"))
                                         .frame(width: 88, height: 34)
@@ -449,10 +449,10 @@ struct ChatView: View {
     private func openGeneratedVideo(url: URL, coverURL: URL?) {
         activeVideoPlayback = VideoPlaybackItem(url: url, coverURL: coverURL)
         if savedVideoURLs.contains(url) {
-            videoSaveStatus = "已保存到手机相册"
+            videoSaveStatus = L10n.text("已保存到手机相册")
             return
         }
-        videoSaveStatus = "正在保存到手机相册…"
+        videoSaveStatus = L10n.text("正在保存到手机相册…")
         guard savingVideoURLs.insert(url).inserted else { return }
         viewModel.saveGeneratedVideo(from: url) { result in
             DispatchQueue.main.async {
@@ -464,7 +464,7 @@ struct ChatView: View {
                         DispatchQueue.main.async {
                             savingVideoURLs.remove(url)
                             if activeVideoPlayback?.url == url {
-                                videoSaveStatus = "已保存到文件管理；请在系统设置中允许添加到相册后重试"
+                                videoSaveStatus = L10n.text("已保存到文件管理；请在系统设置中允许添加到相册后重试")
                             }
                         }
                         return
@@ -476,7 +476,7 @@ struct ChatView: View {
                             savingVideoURLs.remove(url)
                             if success { savedVideoURLs.insert(url) }
                             if activeVideoPlayback?.url == url {
-                                videoSaveStatus = success ? "已保存到手机相册" : "相册保存失败：\(error?.localizedDescription ?? "请稍后重试")"
+                                videoSaveStatus = success ? L10n.text("已保存到手机相册") : L10n.text("相册保存失败：\(error?.localizedDescription ?? L10n.text("请稍后重试"))")
                             }
                         }
                     }
@@ -484,7 +484,7 @@ struct ChatView: View {
             case .failure(let error):
                 savingVideoURLs.remove(url)
                 if activeVideoPlayback?.url == url {
-                    videoSaveStatus = "保存失败：\(error.localizedDescription)"
+                    videoSaveStatus = L10n.text("保存失败：\(error.localizedDescription)")
                 }
             }
             }
@@ -504,7 +504,7 @@ struct ChatView: View {
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(AgentClawDesign.primaryText)
                         .lineLimit(1)
-                    Text("已保存到 Agent/Exports")
+                    Text(L10n.text("已保存到 Agent/Exports"))
                         .font(.system(size: 11))
                         .foregroundColor(AgentClawDesign.secondaryText)
                 }
@@ -514,14 +514,14 @@ struct ChatView: View {
 
             HStack(spacing: 12) {
                 Button(action: { activeDocumentSheet = .preview(document) }) {
-                    Text("预览")
+                    Text(L10n.text("预览"))
                         .font(.system(size: 12, weight: .medium))
                         .frame(width: 80, height: 32)
                 }
                 .buttonStyle(DocumentActionButtonStyle())
 
                 Button(action: { activeDocumentSheet = .export(document) }) {
-                    Text("分享")
+                    Text(L10n.text("分享"))
                         .font(.system(size: 12, weight: .medium))
                         .frame(width: 80, height: 32)
                 }
@@ -574,8 +574,8 @@ struct ChatView: View {
             // Entry mode chips row (chatEntryButtonsRow)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    entryButton(icon: "photo", title: "AI图文", mode: .image)
-                    entryButton(icon: "video", title: "AI视频", mode: .video)
+                    entryButton(icon: "photo", title: L10n.text("AI图文"), mode: .image)
+                    entryButton(icon: "video", title: L10n.text("AI视频"), mode: .video)
                 }
                 .padding(.horizontal, 4)
             }
@@ -678,7 +678,7 @@ struct ChatView: View {
             .padding(.horizontal, 2)
 
             // Disclaimer
-            Text("内容由AI生成，仅供参考")
+            Text(L10n.text("内容由AI生成，仅供参考"))
                 .font(.system(size: 12))
                 .foregroundColor(AgentClawDesign.secondaryText)
                 .frame(maxWidth: .infinity)
@@ -704,11 +704,11 @@ struct ChatView: View {
     private var composerHint: String {
         switch viewModel.selectedEntryMode {
         case .image:
-            return "输入描述你想要的图片"
+            return L10n.text("输入描述你想要的图片")
         case .video:
-            return "输入描述你想要的视频"
+            return L10n.text("输入描述你想要的视频")
         case .default:
-            return "描述任务或提问任何问题"
+            return L10n.text("描述任务或提问任何问题")
         }
     }
 
@@ -780,28 +780,28 @@ struct AIDataSharingConsentView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text("第三方AI服务数据共享授权")
+                    Text(L10n.text("第三方AI服务数据共享授权"))
                         .font(.system(size: 21, weight: .bold))
                         .frame(maxWidth: .infinity, alignment: .center)
 
-                    Text("为向您提供智能问答、数字人对话、图片生成、视频生成及文档生成功能，我们需要将以下由您主动提交的信息用于AI处理：")
+                    Text(L10n.text("为向您提供智能问答、数字人对话、图片生成、视频生成及文档生成功能，我们需要将以下由您主动提交的信息用于AI处理："))
 
-                    consentRow("文本问题及完成当前回答所需的对话上下文")
-                    consentRow("语音识别后的文字")
-                    consentRow("您主动选择上传的图片、文件及相关生成指令")
+                    consentRow(L10n.text("文本问题及完成当前回答所需的对话上下文"))
+                    consentRow(L10n.text("语音识别后的文字"))
+                    consentRow(L10n.text("您主动选择上传的图片、文件及相关生成指令"))
 
                     Group {
-                        Text("数据接收方")
+                        Text(L10n.text("数据接收方"))
                             .font(.system(size: 16, weight: .semibold))
-                        Text("上述信息将先通过加密连接发送至深圳市春江月明科技有限公司的业务服务器，再提供给北京智谱华章科技有限公司（智谱AI）进行处理并返回生成结果。")
+                        Text(L10n.text("上述信息将先通过加密连接发送至深圳市春江月明科技有限公司的业务服务器，再提供给北京智谱华章科技有限公司（智谱AI）进行处理并返回生成结果。"))
 
-                        Text("处理目的")
+                        Text(L10n.text("处理目的"))
                             .font(.system(size: 16, weight: .semibold))
-                        Text("仅用于理解您的请求，以及生成您要求的文本、图片、视频或文档内容。请勿提交身份证号、银行卡号、账号密码等非必要的敏感个人信息。")
+                        Text(L10n.text("仅用于理解您的请求，以及生成您要求的文本、图片、视频或文档内容。请勿提交身份证号、银行卡号、账号密码等非必要的敏感个人信息。"))
                     }
 
                     Link(
-                        "查看《隐私政策》",
+                        L10n.text("查看《隐私政策》"),
                         destination: URL(string: "https://www.cjym123.cn/privacy_agentclaw.html")!
                     )
                     .font(.system(size: 15, weight: .medium))
@@ -815,7 +815,7 @@ struct AIDataSharingConsentView: View {
 
             VStack(spacing: 10) {
                 Button(action: onAgree) {
-                    Text("同意并继续使用AI服务")
+                    Text(L10n.text("同意并继续使用AI服务"))
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(.white)
                         .frame(maxWidth: .infinity)
@@ -825,7 +825,7 @@ struct AIDataSharingConsentView: View {
                 }
 
                 Button(action: onDecline) {
-                    Text("不同意")
+                    Text(L10n.text("不同意"))
                         .font(.system(size: 16))
                         .foregroundColor(.secondary)
                         .frame(maxWidth: .infinity)
@@ -886,14 +886,14 @@ private enum DocumentSheet: Identifiable {
 private struct AgentThinkingIndicator: View {
     // 顺序与安卓 string-array 完全一致
     private static let statuses = [
-        "思考中…",
-        "正在理解你的需求…",
-        "正在规划任务步骤…",
-        "正在调用Search Skill…",
-        "搜索相关信息…",
-        "正在查询可用结果…",
-        "正在分析关键信息…",
-        "正在生成回答…"
+        L10n.text("思考中…"),
+        L10n.text("正在理解你的需求…"),
+        L10n.text("正在规划任务步骤…"),
+        L10n.text("正在调用Search Skill…"),
+        L10n.text("搜索相关信息…"),
+        L10n.text("正在查询可用结果…"),
+        L10n.text("正在分析关键信息…"),
+        L10n.text("正在生成回答…")
     ]
 
     private static let interval: TimeInterval = 4.0
@@ -983,7 +983,7 @@ private struct GeneratedImageView: View {
                         .resizable()
                         .scaledToFit()
                 } else {
-                    placeholder(loadFailed ? "图片加载失败" : "图片加载中...")
+                    placeholder(loadFailed ? L10n.text("图片加载失败") : L10n.text("图片加载中..."))
                 }
 
                 if isSaving {
@@ -1009,9 +1009,9 @@ private struct GeneratedImageView: View {
             set: { if $0 == false { alertMessage = nil } }
         )) {
             Alert(
-                title: Text("图片保存"),
+                title: Text(L10n.text("图片保存")),
                 message: Text(alertMessage ?? ""),
-                dismissButton: .default(Text("确定"))
+                dismissButton: .default(Text(L10n.text("确定")))
             )
         }
     }
@@ -1040,7 +1040,7 @@ private struct GeneratedImageView: View {
             case .success(let image):
                 saveImageToPhotos(image)
             case .failure(let error):
-                finishSave(message: "图片下载失败：\(error.localizedDescription)")
+                finishSave(message: L10n.text("图片下载失败：\(error.localizedDescription)"))
             }
         }
     }
@@ -1085,7 +1085,7 @@ private struct GeneratedImageView: View {
 
         requestPhotoAuthorization { status in
             guard isPhotoAuthorizationGranted(status) else {
-                finishSave(message: "没有相册写入权限")
+                finishSave(message: L10n.text("没有相册写入权限"))
                 return
             }
 
@@ -1098,7 +1098,7 @@ private struct GeneratedImageView: View {
                         openPhotosApp()
                     }
                 } else {
-                    finishSave(message: "图片保存失败：\(error?.localizedDescription ?? "未知错误")")
+                    finishSave(message: L10n.text("图片保存失败：\(error?.localizedDescription ?? L10n.text("未知错误"))"))
                 }
             }
         }
@@ -1181,7 +1181,7 @@ private struct GeneratedVideoView: View {
                     Spacer()
                     HStack {
                         Image(systemName: "video.fill")
-                        Text("点击全屏播放")
+                        Text(L10n.text("点击全屏播放"))
                     }
                     .font(.system(size: 11, weight: .medium))
                     .foregroundColor(.white)
@@ -1355,7 +1355,7 @@ private enum GeneratedImageError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidImageData:
-            return "图片数据无效"
+            return L10n.text("图片数据无效")
         }
     }
 }
@@ -1538,12 +1538,12 @@ struct ImagePickerOptionsOverlay: View {
                     .frame(width: 38, height: 4)
                     .padding(.top, 10)
 
-                Text("选择图片")
+                Text(L10n.text("选择图片"))
                     .font(.system(size: 19, weight: .bold))
                     .foregroundColor(Color(hex: "#17171D"))
                     .padding(.top, 16)
 
-                Text("请选择图片来源")
+                Text(L10n.text("请选择图片来源"))
                     .font(.system(size: 14))
                     .foregroundColor(AgentClawDesign.secondaryText)
                     .padding(.top, 5)
@@ -1552,14 +1552,14 @@ struct ImagePickerOptionsOverlay: View {
                     optionButton(
                         icon: "camera.fill",
                         colors: [Color(hex: "#4DADF7"), Color(hex: "#617CF4")],
-                        label: "拍照",
+                        label: L10n.text("拍照"),
                         isEnabled: cameraAvailability.isAvailable,
                         action: onCamera
                     )
                     optionButton(
                         icon: "photo.on.rectangle",
                         colors: [Color(hex: "#FF9A68"), Color(hex: "#F16BA5")],
-                        label: "从相册选择",
+                        label: L10n.text("从相册选择"),
                         isEnabled: true,
                         action: onGallery
                     )
@@ -1637,22 +1637,22 @@ struct ImageCaptureAvailability {
 
     static var camera: ImageCaptureAvailability {
         guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
-            return ImageCaptureAvailability(isAvailable: false, message: "当前设备不支持拍照，请从相册选择图片。")
+            return ImageCaptureAvailability(isAvailable: false, message: L10n.text("当前设备不支持拍照，请从相册选择图片。"))
         }
 
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized, .notDetermined:
             return ImageCaptureAvailability(isAvailable: true, message: "")
         case .denied, .restricted:
-            return ImageCaptureAvailability(isAvailable: false, message: "相机权限未开启，请在系统设置中允许访问相机，或从相册选择图片。")
+            return ImageCaptureAvailability(isAvailable: false, message: L10n.text("相机权限未开启，请在系统设置中允许访问相机，或从相册选择图片。"))
         @unknown default:
-            return ImageCaptureAvailability(isAvailable: false, message: "当前无法访问相机，请从相册选择图片。")
+            return ImageCaptureAvailability(isAvailable: false, message: L10n.text("当前无法访问相机，请从相册选择图片。"))
         }
     }
 
     static func requestCameraAccessIfNeeded(completion: @escaping (ImageCaptureAvailability) -> Void) {
         guard UIImagePickerController.isSourceTypeAvailable(.camera) else {
-            completion(ImageCaptureAvailability(isAvailable: false, message: "当前设备不支持拍照，请从相册选择图片。"))
+            completion(ImageCaptureAvailability(isAvailable: false, message: L10n.text("当前设备不支持拍照，请从相册选择图片。")))
             return
         }
 
@@ -1662,7 +1662,7 @@ struct ImageCaptureAvailability {
                 DispatchQueue.main.async {
                     completion(granted
                         ? ImageCaptureAvailability(isAvailable: true, message: "")
-                        : ImageCaptureAvailability(isAvailable: false, message: "相机权限未开启，请在系统设置中允许访问相机，或从相册选择图片。"))
+                        : ImageCaptureAvailability(isAvailable: false, message: L10n.text("相机权限未开启，请在系统设置中允许访问相机，或从相册选择图片。")))
                 }
             }
         default:
