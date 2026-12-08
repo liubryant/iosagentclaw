@@ -252,9 +252,6 @@ final class AvatarSpeechSynthesizer: NSObject, AVSpeechSynthesizerDelegate {
     private func makeUtterance(_ text: String) -> AVSpeechUtterance {
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = preferredMandarinFemaleVoice()
-        utterance.rate = 0.50
-        utterance.pitchMultiplier = 1.12
-        utterance.volume = 1.0
         return utterance
     }
 

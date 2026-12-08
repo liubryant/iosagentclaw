@@ -173,6 +173,9 @@ final class AvatarViewModel: ObservableObject {
                     self.turns.append(assistantTurn)
                     self.persistConversation()
                     self.speak(Self.speechText(for: content), turnID: assistantTurn.id, displayText: content)
+                    if !cleanReply.isEmpty {
+                        ConversationReviewManager.shared.recordSuccessfulConversation()
+                    }
                 case .failure(let error):
                     self.persistConversation()
                     self.setError(self.friendlyErrorMessage(error))

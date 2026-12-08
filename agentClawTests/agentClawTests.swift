@@ -10,6 +10,40 @@ import XCTest
 
 class agentClawTests: XCTestCase {
 
+    func testConversationReviewLimitsAndPersistence() throws {
+        let suite = "review-test-" + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        var requests = 0
+        var available = true
+        let request: () -> Bool = {
+            guard available else { return false }
+            requests += 1
+            return true
+        }
+        let manager = ConversationReviewManager(defaults: defaults, requestReview: request)
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let today = Date(timeIntervalSince1970: 1_800_000_000)
+        manager.recordSuccessfulConversation(now: today, calendar: calendar)
+        XCTAssertEqual(requests, 0)
+        available = false
+        manager.recordSuccessfulConversation(now: today, calendar: calendar)
+        XCTAssertEqual(requests, 0)
+        available = true
+        manager.recordSuccessfulConversation(now: today, calendar: calendar)
+        XCTAssertEqual(requests, 1)
+        manager.recordSuccessfulConversation(now: today.addingTimeInterval(60), calendar: calendar)
+        XCTAssertEqual(requests, 1)
+        let reopened = ConversationReviewManager(defaults: defaults, requestReview: request)
+        reopened.recordSuccessfulConversation(now: today.addingTimeInterval(120), calendar: calendar)
+        XCTAssertEqual(requests, 1)
+        reopened.recordSuccessfulConversation(now: today.addingTimeInterval(86400), calendar: calendar)
+        XCTAssertEqual(requests, 2)
+        reopened.recordSuccessfulConversation(now: today.addingTimeInterval(86400 * 30), calendar: calendar)
+        XCTAssertEqual(requests, 2)
+    }
+
     override func setUpWithError() throws {
         // Put setup code here. This method is called before the invocation of each test method in the class.
     }

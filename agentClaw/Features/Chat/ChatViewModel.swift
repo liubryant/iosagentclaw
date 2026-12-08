@@ -265,6 +265,10 @@ final class ChatViewModel: ObservableObject {
                 }
                 self.saveHistory()
                 self.isSending = false
+                if entryMode == .default, case .success(let reply) = result,
+                   !reply.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    ConversationReviewManager.shared.recordSuccessfulConversation()
+                }
             }
         }
 

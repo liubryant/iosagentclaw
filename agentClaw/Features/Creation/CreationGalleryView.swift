@@ -29,6 +29,10 @@ struct CreationGalleryView: View {
 
     private let creationTitle = L10n.text("今天用AI创作什么？")
 
+    private var usesChineseTitleLayout: Bool {
+        Bundle.main.preferredLocalizations.first?.hasPrefix("zh") == true
+    }
+
     private var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
     private func fs(_ size: CGFloat) -> CGFloat { isPad ? ceil(size * 1.16) : size }
 
@@ -103,13 +107,15 @@ struct CreationGalleryView: View {
     private var creationHeader: some View {
         GeometryReader { geometry in
             // Size against the complete title so the font stays steady while it is revealed.
-            let baseSize = fs(30)
+            let baseSize = fs(usesChineseTitleLayout ? 36 : 30)
             let textWidth = (creationTitle as NSString).size(withAttributes: [
                 .font: UIFont.systemFont(ofSize: baseSize)
             ]).width
-            let titleSize = baseSize * min(1, max(geometry.size.width, 1) / max(textWidth, 1))
+            let widthFraction: CGFloat = usesChineseTitleLayout ? 0.9 : 1
+            let titleWidth = max(geometry.size.width * widthFraction - 1, 1)
+            let titleSize = baseSize * min(1, titleWidth / max(ceil(textWidth), 1))
             ZStack(alignment: .leading) {
-                titleGradientText(L10n.text("您好，"), size: baseSize)
+                titleGradientText(L10n.text("您好，"), size: titleSize)
                     .opacity(showsGreetingTitle ? 1 : 0)
                     .blur(radius: showsGreetingTitle ? 0 : 3)
                     .scaleEffect(showsGreetingTitle ? 1 : 0.96)
@@ -118,21 +124,18 @@ struct CreationGalleryView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-            .frame(height: fs(38))
+            .frame(height: fs(usesChineseTitleLayout ? 46 : 38))
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.horizontal, isPad ? 28 : 20)
+            .padding(.leading, 6)
             .padding(.top, isPad ? 36 : 28)
             .padding(.bottom, isPad ? 20 : 14)
     }
 
     private func writingGradientText(_ text: String, size: CGFloat) -> some View {
-        // Shape whole text runs: separate character views break Arabic joining and word wrapping.
-        titleGradientText(text, size: size)
-            .hidden()
-            .overlay(alignment: .leading) {
-                titleGradientText(String(text.prefix(titleVisibleCharacterCount)), size: size)
-            }
-            .accessibilityElement(children: .ignore)
+        // Keep the full header width available as each new part of the title appears.
+        titleGradientText(String(text.prefix(titleVisibleCharacterCount)), size: size)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityLabel(text)
     }
 
