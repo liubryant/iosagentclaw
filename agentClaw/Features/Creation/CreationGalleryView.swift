@@ -114,28 +114,30 @@ struct CreationGalleryView: View {
             let widthFraction: CGFloat = usesChineseTitleLayout ? 0.9 : 1
             let titleWidth = max(geometry.size.width * widthFraction - 1, 1)
             let titleSize = baseSize * min(1, titleWidth / max(ceil(textWidth), 1))
-            ZStack(alignment: .leading) {
-                titleGradientText(L10n.text("您好，"), size: titleSize)
-                    .opacity(showsGreetingTitle ? 1 : 0)
-                    .blur(radius: showsGreetingTitle ? 0 : 3)
-                    .scaleEffect(showsGreetingTitle ? 1 : 0.96)
+            // Center the complete title's width and keep both animated texts at its leading edge.
+            titleGradientText(creationTitle, size: titleSize)
+                .hidden()
+                .overlay(alignment: .leading) {
+                    ZStack(alignment: .leading) {
+                        titleGradientText(L10n.text("您好，"), size: titleSize)
+                            .opacity(showsGreetingTitle ? 1 : 0)
+                            .blur(radius: showsGreetingTitle ? 0 : 3)
+                            .scaleEffect(showsGreetingTitle ? 1 : 0.96, anchor: .leading)
 
-                writingGradientText(creationTitle, size: titleSize)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                        writingGradientText(creationTitle, size: titleSize)
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
             .frame(height: fs(usesChineseTitleLayout ? 46 : 38))
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.horizontal, isPad ? 28 : 20)
-            .padding(.leading, 6)
             .padding(.top, isPad ? 36 : 28)
             .padding(.bottom, isPad ? 20 : 14)
     }
 
     private func writingGradientText(_ text: String, size: CGFloat) -> some View {
-        // Keep the full header width available as each new part of the title appears.
         titleGradientText(String(text.prefix(titleVisibleCharacterCount)), size: size)
-            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityLabel(text)
     }
 
@@ -144,7 +146,6 @@ struct CreationGalleryView: View {
             .font(.system(size: size, weight: .regular))
             .lineLimit(1)
             .minimumScaleFactor(0.4)
-            .multilineTextAlignment(.leading)
             .foregroundStyle(
                 LinearGradient(
                     colors: [Color(hex: "#7558F7"), Color(hex: "#D06BCB")],

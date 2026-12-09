@@ -64,7 +64,11 @@ final class GatewayClient {
         var request = URLRequest(url: url, timeoutInterval: timeout)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        addAuthHeader(to: &request)
+        if hasImageModeMarker || hasVideoModeMarker {
+            addAuthHeader(to: &request)
+        } else {
+            addTextAuthHeaders(to: &request)
+        }
 
         do {
             let requestModel = modelForRequest(
@@ -114,8 +118,21 @@ final class GatewayClient {
     private func streamText(request: URLRequest, onUpdate: @escaping (String) -> Void,
                             completion: @escaping (Result<String, Error>) -> Void) -> Task<Void, Never> {
         Task {
+            #if DEBUG
+            let measureLatency = ProcessInfo.processInfo.arguments.contains("-MeasureChatLatency")
+            let requestStarted = ProcessInfo.processInfo.systemUptime
+            var receivedFirstText = false
+            func logLatency(_ stage: String) {
+                guard measureLatency else { return }
+                let elapsed = ProcessInfo.processInfo.systemUptime - requestStarted
+                print("CHAT_LATENCY \(stage)=\(String(format: "%.3f", elapsed))s")
+            }
+            #endif
             do {
                 let (bytes, response) = try await URLSession.shared.bytes(for: request)
+                #if DEBUG
+                logLatency("headers")
+                #endif
                 guard let response = response as? HTTPURLResponse else { throw HTTPClientError.invalidResponse }
                 guard (200..<300).contains(response.statusCode) else {
                     throw HTTPClientError.statusCode(response.statusCode, L10n.text("对话请求失败，请稍后重试"))
@@ -140,6 +157,12 @@ final class GatewayClient {
                     }
                     if let choices = json?["choices"] as? [[String: Any]], let choice = choices.first {
                         if let delta = choice["delta"] as? [String: Any], let text = delta["content"] as? String {
+                            #if DEBUG
+                            if measureLatency, !receivedFirstText, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                                receivedFirstText = true
+                                logLatency("first_text")
+                            }
+                            #endif
                             content += text
                             if Date().timeIntervalSince(lastUpdate) >= 0.08 {
                                 onUpdate(content)
@@ -150,6 +173,9 @@ final class GatewayClient {
                     }
                 }
                 guard finished else { throw HTTPClientError.statusCode(502, L10n.text("连接中断，回答未完成，请重试")) }
+                #if DEBUG
+                logLatency("done")
+                #endif
                 onUpdate(content)
                 completion(.success(content))
             } catch { completion(.failure(error)) }
@@ -458,6 +484,20 @@ final class GatewayClient {
             }
         }
         return nil
+    }
+
+    private func addTextAuthHeaders(to request: inout URLRequest) {
+        let trustedURL = AppConfig.defaultGatewayURL.normalizedGatewayURL
+            .appendingPathComponent("chat")
+            .appendingPathComponent("completions")
+        let accountToken = trustedURL.scheme == "https" && request.url == trustedURL
+            ? preferences.effectiveAccessToken?.nilIfEmptyToken : nil
+        if let gatewayToken = config.token?.nilIfEmptyToken ?? accountToken {
+            request.setValue("Bearer \(gatewayToken)", forHTTPHeaderField: "Authorization")
+        }
+        if let accountToken = accountToken {
+            request.setValue(accountToken, forHTTPHeaderField: "X-App-Access-Token")
+        }
     }
 
     private func addAuthHeader(to request: inout URLRequest) {

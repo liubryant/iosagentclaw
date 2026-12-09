@@ -23,7 +23,7 @@ import BUAdSDK
 /// 5. rootViewController建议使用应用当前window的rootViewController
 /// 6. 开屏内部视图生命周期由SDK管理，关注BUSplashAd对象
 /// 7. 不建议开屏广告使用preload首次预缓存功能
-class PangleSplashAdManager: NSObject {
+final class PangleSplashAdManager: NSObject {
 
     static let shared = PangleSplashAdManager()
     static let defaultSplashSlotID = "104085288"

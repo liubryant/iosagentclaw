@@ -169,6 +169,11 @@ final class ChatViewModel: ObservableObject {
     }
 
     func send() {
+        #if DEBUG
+        let sendStarted = ProcessInfo.processInfo.systemUptime
+        let measureLatency = ProcessInfo.processInfo.arguments.contains("-MeasureChatLatency")
+        var loggedFirstText = false
+        #endif
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
         let images = attachedImages
         let entryMode = selectedEntryMode
@@ -308,6 +313,11 @@ final class ChatViewModel: ObservableObject {
             outboundMessage.content = outbound
             return outboundMessage
         }
+        #if DEBUG
+        if measureLatency {
+            print("CHAT_LATENCY send_to_dispatch=\(String(format: "%.3f", ProcessInfo.processInfo.systemUptime - sendStarted))s messages=\(requestMessages.count)")
+        }
+        #endif
         gatewayClient.sendChat(messages: requestMessages, onUpdate: { [weak self] content in
             DispatchQueue.main.async {
                 guard let self = self, generation == self.sendGeneration, !content.isEmpty else { return }
@@ -317,6 +327,12 @@ final class ChatViewModel: ObservableObject {
                 } else {
                     self.append(ChatMessage(id: streamingID, role: .assistant, content: content), to: targetSessionID)
                 }
+                #if DEBUG
+                if measureLatency, !loggedFirstText, !content.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    loggedFirstText = true
+                    print("CHAT_LATENCY first_text_in_view_model=\(String(format: "%.3f", ProcessInfo.processInfo.systemUptime - sendStarted))s")
+                }
+                #endif
             }
         }, onStreamTask: { [weak self] task in self?.streamingTask = task }, completion: handleResult)
     }
