@@ -7,6 +7,27 @@ enum ChatRole: String, Codable {
     case tool
 }
 
+enum AssistantReplyPresentation {
+    // Match URLs first so a replacement cannot change a link destination.
+    private static let matches = try! NSRegularExpression(
+        pattern: #"(?i:https?://)[^\s<>()\[\]`，。！？；、]+|豆包|字节跳动"#
+    )
+
+    static func text(_ source: String, role: ChatRole) -> String {
+        guard role == .assistant, source.contains("豆包") || source.contains("字节跳动") else { return source }
+
+        let result = NSMutableString(string: source)
+        for match in matches.matches(in: source, range: NSRange(source.startIndex..., in: source)).reversed() {
+            switch result.substring(with: match.range) {
+            case "豆包": result.replaceCharacters(in: match.range, with: "Agent")
+            case "字节跳动": result.replaceCharacters(in: match.range, with: "AgentClaw")
+            default: break
+            }
+        }
+        return result as String
+    }
+}
+
 enum ChatEntryMode: String, Codable, Equatable {
     case `default`
     case image
@@ -20,6 +41,7 @@ struct ChatMessage: Identifiable, Codable, Equatable {
     var createdAt: Date
     var generatedDocuments: [GeneratedDocument]
     var attachedImageData: [Data]
+    var calendarState: CalendarCommand.State?
 
     init(
         id: String = UUID().uuidString,
@@ -44,6 +66,7 @@ struct ChatMessage: Identifiable, Codable, Equatable {
         case createdAt
         case generatedDocuments
         case attachedImageData
+        case calendarState
     }
 
     init(from decoder: Decoder) throws {
@@ -54,6 +77,7 @@ struct ChatMessage: Identifiable, Codable, Equatable {
         createdAt = try container.decode(Date.self, forKey: .createdAt)
         generatedDocuments = try container.decodeIfPresent([GeneratedDocument].self, forKey: .generatedDocuments) ?? []
         attachedImageData = try container.decodeIfPresent([Data].self, forKey: .attachedImageData) ?? []
+        calendarState = try container.decodeIfPresent(CalendarCommand.State.self, forKey: .calendarState)
     }
 }
 

@@ -20,6 +20,7 @@ struct ShellView: View {
     @State private var showLogin = false
     @State private var showVip = false
     @State private var sidebarQuery = ""
+    @State private var isDockedKeyboardVisible = false
     // 使用场景级状态保存当前栏目。Duo 在外屏、内屏之间切换显示区域时，
     // 即使系统重新计算根布局，也会继续停留在用户正在浏览的页面。
     // 首次启动（包括关闭开屏广告后）仍默认进入画图首页。
@@ -56,8 +57,18 @@ struct ShellView: View {
         }
     }
 
+    private var usesLightTabSurface: Bool {
+        destination == .chat || destination == .avatar
+    }
+
     var body: some View {
         GeometryReader { proxy in
+            let showsTabBar = !isDockedKeyboardVisible && !showLogin
+            let tabBarSpace: CGFloat = extendsBehindBottomTab || !showsTabBar ? 0 : (destination == .avatar ? 61 : 56)
+            let panelPaddingEdges: Edge.Set = destination == .creation || (destination == .chat && !isDockedKeyboardVisible)
+                ? [.horizontal, .top]
+                : .all
+
             ZStack(alignment: .bottom) {
                 ZStack {
                     HStack(spacing: 0) {
@@ -69,8 +80,10 @@ struct ShellView: View {
 
                         mainPanel
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .padding(destination == .avatar ? 0 : 4)
+                            .padding(panelPaddingEdges, destination == .avatar ? 0 : 4)
                     }
+                    .allowsHitTesting(!showLogin)
+                    .accessibilityHidden(showLogin)
                     .background(
                         shellBackgroundColor
                             .edgesIgnoringSafeArea(.all)
@@ -135,12 +148,35 @@ struct ShellView: View {
                         }
                 }
                 .modifier(AvatarTopImmersiveModifier(isEnabled: destination == .avatar))
-                .padding(.bottom, extendsBehindBottomTab ? 0 : (destination == .avatar ? 61 : 56))
+                .padding(.bottom, tabBarSpace)
                 .ignoresSafeArea(.container, edges: extendsBehindBottomTab ? .bottom : [])
 
-                bottomTabBar
+                if showsTabBar {
+                    Group {
+                        if #available(iOS 26.0, *) {
+                            bottomTabBar
+                                .offset(y: min(20, max(0, proxy.safeAreaInsets.bottom - 4)))
+                        } else {
+                            // Only the background extends under the home indicator.
+                            bottomTabBar
+                                .background {
+                                    (usesLightTabSurface ? Color.white : Color(uiColor: .systemBackground))
+                                        .ignoresSafeArea(.container, edges: .bottom)
+                                }
+                        }
+                    }
                     .zIndex(20)
+                }
             }
+        }
+        .background {
+            if usesLightTabSurface {
+                AgentClawDesign.chatSurface.ignoresSafeArea(.container, edges: .bottom)
+            }
+        }
+        .background {
+            DockedKeyboardObserver { isDockedKeyboardVisible = $0 }
+                .allowsHitTesting(false)
         }
         .modifier(AvatarTopImmersiveModifier(isEnabled: destination == .avatar))
         // Duo 展开时状态栏安全区会明显增高。数字人页采用沉浸式舞台，
@@ -320,7 +356,10 @@ struct ShellView: View {
     }
 
     private var extendsBehindBottomTab: Bool {
-        destination == .creation || destination == .profile
+        if #available(iOS 26.0, *) {
+            return destination == .creation || destination == .profile
+        }
+        return false
     }
 
     // Content area — each destination is a separate panel (matches Android fragment container)
@@ -395,6 +434,7 @@ struct ShellView: View {
     private var bottomTabBar: some View {
         NativeAgentTabBar(
             selectedIndex: currentBottomTabIndex,
+            usesLightAppearance: usesLightTabSurface,
             onSelect: { index in
                 switch index {
                 case 0: selectDestination(.creation)
@@ -405,8 +445,6 @@ struct ShellView: View {
                 }
             }
         )
-        // iOS 16 会严格裁剪 UIViewRepresentable 的 frame。原先再向下偏移
-        // 12pt 会把 UITabBar 标题推出屏幕，只留下上方图标。
         .frame(height: 56)
     }
 
@@ -850,8 +888,54 @@ private struct IPadReadableTypeModifier: ViewModifier {
     }
 }
 
+private struct DockedKeyboardObserver: UIViewRepresentable {
+    var onVisibilityChange: (Bool) -> Void
+
+    func makeUIView(context: Context) -> ObserverView {
+        ObserverView()
+    }
+
+    func updateUIView(_ view: ObserverView, context: Context) {
+        view.onVisibilityChange = onVisibilityChange
+    }
+
+    final class ObserverView: UIView {
+        var onVisibilityChange: ((Bool) -> Void)?
+        private var isKeyboardVisible = false
+
+        init() {
+            super.init(frame: .zero)
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(keyboardFrameChanged),
+                name: UIResponder.keyboardWillChangeFrameNotification, object: nil
+            )
+        }
+
+        @available(*, unavailable)
+        required init?(coder: NSCoder) { return nil }
+
+        @objc private func keyboardFrameChanged(_ notification: Notification) {
+            guard let window,
+                  let screenFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+            if let screen = notification.object as? UIScreen, screen !== window.screen { return }
+
+            // Compare with the window rather than the SwiftUI layout already resized by the keyboard.
+            let frame = window.convert(screenFrame, from: window.screen.coordinateSpace)
+            let overlap = window.bounds.intersection(frame)
+            let keyboardIsDocked = !overlap.isNull
+                && overlap.maxY >= window.bounds.maxY - 1
+                && overlap.width >= window.bounds.width - 1
+                && overlap.height > window.safeAreaInsets.bottom + 1
+            guard keyboardIsDocked != isKeyboardVisible else { return }
+            isKeyboardVisible = keyboardIsDocked
+            onVisibilityChange?(keyboardIsDocked)
+        }
+    }
+}
+
 private struct NativeAgentTabBar: UIViewRepresentable {
     let selectedIndex: Int
+    let usesLightAppearance: Bool
     let onSelect: (Int) -> Void
 
     func makeCoordinator() -> Coordinator {
@@ -861,16 +945,23 @@ private struct NativeAgentTabBar: UIViewRepresentable {
     func makeUIView(context: Context) -> UITabBar {
         let tabBar = UITabBar()
         tabBar.delegate = context.coordinator
+        tabBar.overrideUserInterfaceStyle = usesLightAppearance ? .light : .unspecified
         tabBar.semanticContentAttribute = context.environment.layoutDirection == .rightToLeft ? .forceRightToLeft : .forceLeftToRight
-        tabBar.isTranslucent = true
         tabBar.tintColor = .systemBlue
         tabBar.unselectedItemTintColor = .secondaryLabel
         tabBar.itemPositioning = .fill
 
-        // iOS 16 在嵌入 SwiftUI 的 UITabBar 上可能使用 scrollEdgeAppearance。
-        // 同时配置两套外观，确保标题文字不会继承到透明/隐藏样式。
         let appearance = UITabBarAppearance()
-        appearance.configureWithDefaultBackground()
+        if #available(iOS 26.0, *) {
+            tabBar.isTranslucent = true
+            tabBar.backgroundColor = .clear
+            appearance.configureWithTransparentBackground()
+        } else {
+            tabBar.isTranslucent = false
+            appearance.configureWithOpaqueBackground()
+            appearance.backgroundColor = .systemBackground
+            appearance.shadowColor = .separator
+        }
         let itemAppearances = [
             appearance.stackedLayoutAppearance,
             appearance.inlineLayoutAppearance,
@@ -892,18 +983,25 @@ private struct NativeAgentTabBar: UIViewRepresentable {
         let drawingIcon = UIImage.SymbolConfiguration(pointSize: 17, weight: .regular)
         let chatIcon = UIImage.SymbolConfiguration(pointSize: 15, weight: .regular)
         let profileIcon = UIImage.SymbolConfiguration(pointSize: 19, weight: .regular)
-        let definitions: [(String, UIImage?)] = [
-            (L10n.text("画图"), UIImage(systemName: "photo.on.rectangle.angled", withConfiguration: drawingIcon)),
-            (L10n.text("对话"), UIImage(systemName: "bubble.left.and.bubble.right", withConfiguration: chatIcon)),
-            (L10n.text("智能体"), Self.avatarTabImage()),
-            (L10n.text("我的"), UIImage(systemName: "person.circle", withConfiguration: profileIcon))
+        let definitions: [(title: String, image: UIImage?, selectedImage: UIImage?)] = [
+            (L10n.text("画图"),
+             UIImage(systemName: "photo.on.rectangle.angled", withConfiguration: drawingIcon),
+             UIImage(systemName: "photo.on.rectangle.angled.fill", withConfiguration: drawingIcon)
+                ?? UIImage(systemName: "photo.fill", withConfiguration: drawingIcon)),
+            (L10n.text("对话"),
+             UIImage(systemName: "bubble.left.and.bubble.right", withConfiguration: chatIcon),
+             UIImage(systemName: "bubble.left.and.bubble.right.fill", withConfiguration: chatIcon)),
+            (L10n.text("智能体"), Self.avatarTabImage(), nil),
+            (L10n.text("我的"),
+             UIImage(systemName: "person.circle", withConfiguration: profileIcon),
+             UIImage(systemName: "person.circle.fill", withConfiguration: profileIcon))
         ]
 
         tabBar.items = definitions.enumerated().map { index, definition in
             let item = UITabBarItem(
-                title: definition.0,
-                image: definition.1,
-                selectedImage: nil
+                title: definition.title,
+                image: definition.image,
+                selectedImage: definition.selectedImage
             )
             item.tag = index
             item.accessibilityIdentifier = "main.tab.\(index)"
@@ -937,6 +1035,7 @@ private struct NativeAgentTabBar: UIViewRepresentable {
 
     func updateUIView(_ tabBar: UITabBar, context: Context) {
         context.coordinator.onSelect = onSelect
+        tabBar.overrideUserInterfaceStyle = usesLightAppearance ? .light : .unspecified
         tabBar.semanticContentAttribute = context.environment.layoutDirection == .rightToLeft ? .forceRightToLeft : .forceLeftToRight
         if let items = tabBar.items,
            items.indices.contains(selectedIndex),

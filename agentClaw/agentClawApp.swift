@@ -10,6 +10,7 @@
 
 import SwiftUI
 import UIKit
+import UserNotifications
 
 @main
 struct agentClawApp {
@@ -103,7 +104,15 @@ extension Notification.Name {
     static let agentClawQuickAction = Notification.Name("agentClaw.quickAction")
 }
 
-final class QuickActionAppDelegate: NSObject, UIApplicationDelegate {
+final class QuickActionAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        willPresent notification: UNNotification,
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
+    ) {
+        completionHandler(notification.request.identifier.hasPrefix("calendar.saved.") ? [.banner, .sound] : [])
+    }
+
     static func configureQuickActions(_ application: UIApplication) {
         application.shortcutItems = [
             UIApplicationShortcutItem(type: AgentClawQuickAction.avatar.rawValue,
@@ -122,6 +131,7 @@ final class QuickActionAppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         Self.configureQuickActions(application)
+        UNUserNotificationCenter.current().delegate = self
         if let item = launchOptions?[.shortcutItem] as? UIApplicationShortcutItem {
             QuickActionRouter.shared.route(item)
         }

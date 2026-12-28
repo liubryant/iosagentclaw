@@ -295,9 +295,10 @@ struct ChatView: View {
         let imageURL = message.role == .assistant ? ChatMediaParser.firstImageURL(in: mediaContent) : nil
         let videoURL = message.role == .assistant ? ChatMediaParser.firstVideoURL(in: mediaContent) : nil
         let videoCoverURL = message.role == .assistant ? ChatMediaParser.firstVideoCoverURL(in: mediaContent) : nil
-        let displayContent = (imageURL == nil && videoURL == nil)
+        let textContent = (imageURL == nil && videoURL == nil)
             ? mediaContent
             : ChatMediaParser.stripMedia(from: mediaContent)
+        let displayContent = AssistantReplyPresentation.text(textContent, role: message.role)
         let copyText = displayContent.isEmpty ? "..." : displayContent
         let hasImage = imageURL != nil
         let hasVideo = videoURL != nil
@@ -574,7 +575,7 @@ struct ChatView: View {
             // Entry mode chips row (chatEntryButtonsRow)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    entryButton(icon: "photo", title: L10n.text("AI图文"), mode: .image)
+                    entryButton(icon: "photo", title: L10n.text("AI生图"), mode: .image)
                     entryButton(icon: "video", title: L10n.text("AI视频"), mode: .video)
                 }
                 .padding(.horizontal, 4)
@@ -663,10 +664,12 @@ struct ChatView: View {
                             Image(systemName: viewModel.isSending ? "stop.fill" : "paperplane.fill")
                                 .font(.system(size: 22))
                                 .foregroundColor(canSend ? Color(hex: "#111111") : Color(hex: "#111111").opacity(0.35))
-                                .frame(width: 46, height: 46)
+                                .frame(width: 54, height: 48)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(PlainButtonStyle())
                         .disabled(!canSend)
+                        .accessibilityIdentifier("chat.send")
                     }
                     .frame(height: 48)
                     .padding(.trailing, 4)

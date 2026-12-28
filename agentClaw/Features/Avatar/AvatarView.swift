@@ -10,14 +10,16 @@ struct AvatarView: View {
     @State private var showLogin = false
     @FocusState private var inputFocused: Bool
 
+    private var usesIPadLayout: Bool { UIDevice.current.userInterfaceIdiom == .pad }
+
     var body: some View {
         GeometryReader { proxy in
             let topInset = proxy.safeAreaInsets.top
             let isDuoExpanded = proxy.size.width >= 600
             let preferredStageHeight = proxy.size.height * (isDuoExpanded ? 0.54 : 0.58) + topInset
-            let stageHeight = isDuoExpanded
-                ? max(340, min(preferredStageHeight, 520))
-                : max(430, preferredStageHeight)
+            let stageHeight = usesIPadLayout
+                ? max(0, min(proxy.size.height * 0.68, proxy.size.height - 180))
+                : (isDuoExpanded ? max(340, min(preferredStageHeight, 520)) : max(430, preferredStageHeight))
 
             ZStack(alignment: .top) {
                 // 覆盖包括顶部安全区在内的整个容器。Duo 展开重排和窗口尺寸
@@ -61,6 +63,9 @@ struct AvatarView: View {
 
     private func avatarStage(topInset: CGFloat, isDuoExpanded: Bool) -> some View {
         GeometryReader { proxy in
+            let fitsPortrait = usesIPadLayout || isDuoExpanded
+            let liveSize = usesIPadLayout ? fittedLilySize(in: proxy.size) : proxy.size
+
             ZStack {
                 LinearGradient(
                     colors: [
@@ -72,15 +77,22 @@ struct AvatarView: View {
                     endPoint: .bottomTrailing
                 )
 
-                avatarPoster(
-                    size: proxy.size,
-                    usesExpandedLayout: isDuoExpanded
-                )
+                if fitsPortrait {
+                    avatarBackdrop(size: proxy.size)
+                        .opacity(usesIPadLayout || !revealLiveDigitalHuman ? 1 : 0)
+                        .animation(.easeOut(duration: 0.28), value: revealLiveDigitalHuman)
+                }
+
+                Image("avatar_agent_portrait")
+                    .resizable()
+                    .aspectRatio(contentMode: fitsPortrait ? .fit : .fill)
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .clipped()
                     .opacity(revealLiveDigitalHuman ? 0 : 1)
                     .animation(.easeOut(duration: 0.28), value: revealLiveDigitalHuman)
 
                 DuixDigitalHumanView(controller: digitalHuman)
-                    .frame(width: proxy.size.width, height: proxy.size.height)
+                    .frame(width: liveSize.width, height: liveSize.height)
                     .opacity(revealLiveDigitalHuman ? 1 : 0)
 
                 LinearGradient(
@@ -172,35 +184,23 @@ struct AvatarView: View {
         }
     }
 
-    @ViewBuilder
-    private func avatarPoster(size: CGSize, usesExpandedLayout: Bool) -> some View {
-        if usesExpandedLayout {
-            // 原海报是 9:16 竖图。Duo 展开后若继续 scaledToFill，会把图片
-            // 放大约四倍并只留下嘴部。宽屏改用一层柔化铺底和一层完整人物，
-            // 既覆盖整个舞台，也能保留头部、眼睛和上半身。
-            ZStack {
-                Image("avatar_agent_portrait")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: size.width, height: size.height)
-                    .blur(radius: 22)
-                    .scaleEffect(1.08)
-                    .opacity(0.52)
-
-                Image("avatar_agent_portrait")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: size.width, height: size.height)
-            }
+    private func avatarBackdrop(size: CGSize) -> some View {
+        Image("avatar_agent_portrait")
+            .resizable()
+            .scaledToFill()
+            .frame(width: size.width, height: size.height)
+            .blur(radius: 22)
+            .scaleEffect(1.08)
+            .opacity(0.52)
             .frame(width: size.width, height: size.height)
             .clipped()
-        } else {
-            Image("avatar_agent_portrait")
-                .resizable()
-                .scaledToFill()
-                .frame(width: size.width, height: size.height)
-                .clipped()
-        }
+    }
+
+    private func fittedLilySize(in stageSize: CGSize) -> CGSize {
+        // The Duix renderer fills its host. Match Lily's 540 × 960 source frames to avoid cropping.
+        let aspectRatio: CGFloat = 540 / 960
+        let height = min(stageSize.height, stageSize.width / aspectRatio)
+        return CGSize(width: height * aspectRatio, height: height)
     }
 
     private var avatarActivityOverlay: some View {
@@ -379,12 +379,19 @@ struct AvatarView: View {
                 }
                 .buttonStyle(PlainButtonStyle())
 
-                TextField(L10n.text("和智能体说点什么"), text: $viewModel.draft)
+                TextField(
+                    L10n.text("和智能体说点什么"),
+                    text: $viewModel.draft,
+                    prompt: Text(L10n.text("和智能体说点什么"))
+                        .foregroundColor(AgentClawDesign.secondaryText)
+                )
                     .focused($inputFocused)
                     .font(.system(size: 14))
+                    .foregroundColor(AgentClawDesign.primaryText)
+                    .tint(AgentClawDesign.accent)
                     .padding(.horizontal, 12)
                     .frame(height: 42)
-                    .background(Color(red: 0.96, green: 0.97, blue: 0.98))
+                    .background(AgentClawDesign.controlSurface)
                     .cornerRadius(8)
 
                 Button(action: {
@@ -644,7 +651,7 @@ private struct AvatarTurnBubble: View {
                     .disabled(!canReadAloud)
 
                     Button {
-                        UIPasteboard.general.string = turn.content
+                        UIPasteboard.general.string = turn.displayContent
                     } label: {
                         Label(L10n.text("复制"), systemImage: "doc.on.doc")
                     }
@@ -671,12 +678,13 @@ private struct AvatarTurnBubble: View {
     }
 
     private var textSegments: [TextSegment] {
+        let displayContent = turn.displayContent
         guard turn.role == .assistant, let highlightedRange else {
-            return [TextSegment(id: 0, text: turn.content, isHighlighted: false)]
+            return [TextSegment(id: 0, text: displayContent, isHighlighted: false)]
         }
-        let nsText = turn.content as NSString
+        let nsText = displayContent as NSString
         guard highlightedRange.location != NSNotFound, NSMaxRange(highlightedRange) <= nsText.length else {
-            return [TextSegment(id: 0, text: turn.content, isHighlighted: false)]
+            return [TextSegment(id: 0, text: displayContent, isHighlighted: false)]
         }
         var result: [TextSegment] = []
         if highlightedRange.location > 0 {

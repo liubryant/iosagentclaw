@@ -9,7 +9,7 @@
 import Foundation
 import UIKit
 
-#if canImport(BUAdSDK)
+#if !targetEnvironment(simulator)
 import BUAdSDK
 #endif
 
@@ -28,7 +28,7 @@ final class PangleSplashAdManager: NSObject {
     static let shared = PangleSplashAdManager()
     static let defaultSplashSlotID = "104085288"
 
-    #if canImport(BUAdSDK)
+    #if !targetEnvironment(simulator)
     private var splashAd: BUSplashAd?
     #endif
 
@@ -58,7 +58,7 @@ final class PangleSplashAdManager: NSObject {
         tolerateTimeout: TimeInterval = 3.0,
         completion: ((Bool, Error?) -> Void)? = nil
     ) {
-        #if canImport(BUAdSDK)
+        #if !targetEnvironment(simulator)
         guard shouldRequestSplashThisSession else {
             print("csjad splash_load_ignored_session_requested slotID=\(slotID)")
             completion?(false, nil)
@@ -134,7 +134,7 @@ final class PangleSplashAdManager: NSObject {
 
 // MARK: - BUSplashAdDelegate
 
-#if canImport(BUAdSDK)
+#if !targetEnvironment(simulator)
 extension PangleSplashAdManager: BUMSplashAdDelegate {
 
     /// 广告数据加载成功回调

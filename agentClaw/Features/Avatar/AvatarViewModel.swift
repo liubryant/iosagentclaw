@@ -172,7 +172,8 @@ final class AvatarViewModel: ObservableObject {
                     let assistantTurn = AvatarConversationTurn(role: .assistant, content: content)
                     self.turns.append(assistantTurn)
                     self.persistConversation()
-                    self.speak(Self.speechText(for: content), turnID: assistantTurn.id, displayText: content)
+                    let displayContent = assistantTurn.displayContent
+                    self.speak(Self.speechText(for: displayContent), turnID: assistantTurn.id, displayText: displayContent)
                     if !cleanReply.isEmpty {
                         ConversationReviewManager.shared.recordSuccessfulConversation()
                     }
@@ -234,9 +235,10 @@ final class AvatarViewModel: ObservableObject {
 
     func readAloud(_ turn: AvatarConversationTurn) {
         guard !isThinking, !isListening else { return }
-        let content = turn.content.trimmingCharacters(in: .whitespacesAndNewlines)
+        let displayContent = turn.displayContent
+        let content = displayContent.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !content.isEmpty else { return }
-        speak(Self.speechText(for: content), turnID: turn.id, displayText: turn.content)
+        speak(Self.speechText(for: content), turnID: turn.id, displayText: displayContent)
     }
 
     private func persistConversation() {

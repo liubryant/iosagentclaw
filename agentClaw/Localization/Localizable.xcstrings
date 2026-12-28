@@ -945,61 +945,61 @@
         }
       }
     },
-    "AI图文": {
+    "AI生图": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI图文"
+            "value": "AI生图"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Image et texte IA"
+            "value": "Images IA"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI Image & Text"
+            "value": "AI Images"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Imagen y texto con IA"
+            "value": "Imágenes con IA"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI画像・テキスト"
+            "value": "AI画像生成"
           }
         },
         "zh-Hant-HK": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 圖文"
+            "value": "AI生圖"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 이미지·텍스트"
+            "value": "AI 이미지 생성"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI-Bild & Text"
+            "value": "KI-Bilder"
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "صور ونصوص بالذكاء الاصطناعي"
+            "value": "توليد الصور بالذكاء الاصطناعي"
           }
         }
       }

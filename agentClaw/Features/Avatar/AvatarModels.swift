@@ -46,6 +46,8 @@ struct AvatarConversationTurn: Identifiable, Equatable, Codable {
     let content: String
     let createdAt: Date
 
+    var displayContent: String { AssistantReplyPresentation.text(content, role: role) }
+
     init(
         id: String = UUID().uuidString,
         role: ChatRole,

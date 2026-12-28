@@ -17,7 +17,7 @@
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.2.1</string>
+	<string>1.2.3</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -30,11 +30,17 @@
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
-	<string>6</string>
+	<string>9</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCalendarsUsageDescription</key>
+	<string>用于在你发出日程指令时，将事件和提醒添加到系统日历。</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>仅在你确认改期时，用于查找并修改之前由本应用创建的日历事件。</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>用于将你在聊天中指定的事件和提醒添加到系统日历。</string>
 	<key>NSCameraUsageDescription</key>
 	<string>用于拍照上传图片，作为 AI 图像创作和对话参考。</string>
 	<key>NSLocalNetworkUsageDescription</key>

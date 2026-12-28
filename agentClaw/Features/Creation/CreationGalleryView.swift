@@ -113,7 +113,8 @@ struct CreationGalleryView: View {
             ]).width
             let widthFraction: CGFloat = usesChineseTitleLayout ? 0.9 : 1
             let titleWidth = max(geometry.size.width * widthFraction - 1, 1)
-            let titleSize = baseSize * min(1, titleWidth / max(ceil(textWidth), 1))
+            let fittedSize = baseSize * min(1, titleWidth / max(ceil(textWidth), 1))
+            let titleSize = max(1, fittedSize - 3)
             // Center the complete title's width and keep both animated texts at its leading edge.
             titleGradientText(creationTitle, size: titleSize)
                 .hidden()

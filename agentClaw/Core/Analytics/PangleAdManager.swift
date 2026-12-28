@@ -9,7 +9,7 @@
 import Foundation
 import UIKit
 
-#if canImport(BUAdSDK)
+#if !targetEnvironment(simulator)
 import BUAdSDK
 #endif
 
@@ -20,7 +20,7 @@ import BUAdSDK
 /// 本类的initialize()方法仅在以下两个时机调用：
 /// 1. 首次启动：用户在OnboardingView中点击"同意并继续"后
 /// 2. 非首次启动：App启动时检查用户已同意隐私政策后自动初始化
-class PangleAdManager {
+final class PangleAdManager {
     static let shared = PangleAdManager()
 
     // 穿山甲应用ID
@@ -53,12 +53,11 @@ class PangleAdManager {
         }
         isInitializing = true
 
-        #if canImport(BUAdSDK)
+        #if !targetEnvironment(simulator)
         // 创建配置对象
-        let configuration = BUAdSDKConfiguration()
+        let configuration = BUAdSDKConfiguration.configuration()
         configuration.appID = appID
         #if DEBUG
-        configuration.sdkdebug = true
         configuration.debugLog = NSNumber(value: 1)
         #endif
 
@@ -117,7 +116,7 @@ class PangleAdManager {
     ///   - limitPersonalAds: 是否限制个性化广告（true=限制，false=不限制）
     ///   - limitProgrammaticAds: 是否限制程序化广告（true=限制，false=不限制）
     func updatePrivacySettings(limitPersonalAds: Bool, limitProgrammaticAds: Bool) {
-        #if canImport(BUAdSDK)
+        #if !targetEnvironment(simulator)
         guard isInitialized else {
             print("⚠️ SDK未初始化，无法更新隐私设置")
             return

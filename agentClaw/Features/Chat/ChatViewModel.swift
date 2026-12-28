@@ -181,7 +181,14 @@ final class ChatViewModel: ObservableObject {
             return
         }
 
-        guard preferences.hasAIDataSharingConsent else {
+        let calendarAction = entryMode == .default && images.isEmpty
+            ? CalendarAction.route(text, last: messages.last) : nil
+        let requiresAI: Bool
+        switch calendarAction {
+        case .write, .reply: requiresAI = false
+        case .interpret, nil: requiresAI = true
+        }
+        guard !requiresAI || preferences.hasAIDataSharingConsent else {
             showAIDataSharingConsent = true
             return
         }
@@ -241,6 +248,40 @@ final class ChatViewModel: ObservableObject {
         sendGeneration &+= 1
         let generation = sendGeneration
         let targetSessionID = selectedSessionID
+        if let calendarAction {
+            let history = Array(messages.dropLast().suffix(6))
+            let gateway = gatewayClient
+            let previous = messages.reversed().compactMap { message -> CalendarCommand.Saved? in
+                if case .saved(let saved) = message.calendarState { return saved }
+                return nil
+            }.first
+            streamingTask = Task { @MainActor [weak self] in
+                guard !Task.isCancelled else { return }
+                let reply: ChatMessage
+                switch calendarAction {
+                case .write(let command, let original):
+                    reply = await command.save(replacing: original)
+                case .reply(let hint):
+                    reply = ChatMessage(role: .assistant, content: hint)
+                case .interpret:
+                    let now = Date()
+                    let input = CalendarAction.request(text, history: history, now: now)
+                    do {
+                        let raw: String = try await withCheckedThrowingContinuation { continuation in
+                            gateway.sendChat(messages: input) { continuation.resume(with: $0) }
+                        }
+                        reply = CalendarAction.interpret(raw, previous: previous, now: now)
+                    } catch {
+                        reply = ChatMessage(role: .assistant, content: "添加失败，\(error.localizedDescription)")
+                    }
+                }
+                guard let self, generation == self.sendGeneration else { return }
+                self.append(reply, to: targetSessionID)
+                self.isSending = false
+                self.streamingTask = nil
+            }
+            return
+        }
         let streamingID = UUID().uuidString
 
         let handleResult: (Result<String, Error>) -> Void = { [weak self] result in
@@ -257,7 +298,7 @@ final class ChatViewModel: ObservableObject {
                     self.messagesBySession[targetSessionID]?.removeAll { $0.id == streamingID }
                     let fallbackTitle = self.sessions.first(where: { $0.id == targetSessionID })?.title ?? "document"
                     let saveResult = self.generatedDocumentStore.saveGeneratedDocuments(
-                        from: reply,
+                        from: entryMode == .default ? CalendarAction.checkedModelText(reply) : reply,
                         fallbackTitle: fallbackTitle
                     )
                     self.append(ChatMessage(
@@ -321,6 +362,7 @@ final class ChatViewModel: ObservableObject {
         gatewayClient.sendChat(messages: requestMessages, onUpdate: { [weak self] content in
             DispatchQueue.main.async {
                 guard let self = self, generation == self.sendGeneration, !content.isEmpty else { return }
+                let content = entryMode == .default ? CalendarAction.checkedModelText(content) : content
                 if let index = self.messagesBySession[targetSessionID]?.firstIndex(where: { $0.id == streamingID }) {
                     self.messagesBySession[targetSessionID]?[index].content = content
                     self.objectWillChange.send()

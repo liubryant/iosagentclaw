@@ -56,6 +56,72 @@ class agentClawUITests: XCTestCase {
         }
     }
 
+    func testDockedKeyboardHidesTabBarInChatAndAvatar() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-onboarding_completed", "YES"]
+        app.launch()
+
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        if springboard.alerts.firstMatch.waitForExistence(timeout: 3) {
+            springboard.alerts.firstMatch.buttons.firstMatch.tap()
+        }
+
+        let chat = app.buttons["main.tab.1"]
+        let avatar = app.buttons["main.tab.2"]
+        XCTAssertTrue(chat.waitForExistence(timeout: 30))
+        chat.tap()
+
+        let chatInput = app.textViews.firstMatch
+        XCTAssertTrue(chatInput.waitForExistence(timeout: 5))
+        chatInput.tap()
+
+        let keyboard = app.keyboards.firstMatch
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+        XCTAssertTrue(chat.waitForNonExistence(timeout: 5))
+
+        chatInput.typeText("\n")
+        XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(avatar.waitForExistence(timeout: 5))
+        avatar.tap()
+
+        let avatarInput = app.textFields.firstMatch
+        XCTAssertTrue(avatarInput.waitForExistence(timeout: 5))
+        avatarInput.tap()
+        XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+        XCTAssertTrue(avatar.waitForNonExistence(timeout: 5))
+    }
+
+    func testLoginKeepsTabBarHiddenWhileEditing() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+                               "-onboarding_completed", "YES", "-is_logged_in", "NO"]
+        app.launch()
+
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        if springboard.alerts.firstMatch.waitForExistence(timeout: 3) {
+            springboard.alerts.firstMatch.buttons.firstMatch.tap()
+        }
+
+        let profile = app.buttons["main.tab.3"]
+        XCTAssertTrue(profile.waitForExistence(timeout: 30))
+        profile.tap()
+        let login = app.buttons["Log In"].firstMatch
+        XCTAssertTrue(login.waitForExistence(timeout: 5))
+        login.tap()
+
+        let phoneInput = app.textFields["Please enter your phone number"]
+        XCTAssertTrue(phoneInput.waitForExistence(timeout: 5))
+        XCTAssertTrue(profile.waitForNonExistence(timeout: 5))
+        phoneInput.tap()
+        phoneInput.typeText("138")
+        XCTAssertEqual(phoneInput.value as? String, "138")
+        XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
+        XCTAssertFalse(profile.exists)
+
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(profile.waitForExistence(timeout: 5))
+    }
+
     func testExample() throws {
         // UI tests must launch the application that they test.
         let app = XCUIApplication()
